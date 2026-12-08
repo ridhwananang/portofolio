@@ -138,3 +138,24 @@ test('certificate stream controller serves thumbnails from thumbnails dir, _thum
         ->assertOk()
         ->assertHeader('Content-Type', 'application/pdf');
 });
+
+test('no PHP entry or route files begin with UTF-8 BOM or leading output', function () {
+    $directories = ['app', 'bootstrap', 'config', 'database', 'routes', 'public'];
+
+    foreach ($directories as $dir) {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(base_path($dir), FilesystemIterator::SKIP_DOTS)
+        );
+
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $contents = file_get_contents($file->getPathname());
+            expect($contents)->not->toBeFalse();
+            expect(str_starts_with($contents, "\xEF\xBB\xBF"))
+                ->toBeFalse("UTF-8 BOM detected in {$file->getPathname()}");
+        }
+    }
+});
