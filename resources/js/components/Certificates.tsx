@@ -163,7 +163,7 @@ function CertificateThumbnail({
             alt={title}
             onError={() => setFailedSrc(src)}
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-103"
-            loading="lazy"
+            loading={isHero ? 'eager' : 'lazy'}
         />
     );
 }

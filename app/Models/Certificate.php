@@ -49,10 +49,13 @@ class Certificate extends Model
             ];
         }
 
+        $updatedTimestamp = $this->updated_at ? (string) $this->updated_at->timestamp : '';
+        $thumbVersion = substr(md5($path.'|'.$updatedTimestamp.'|v2'), 0, 8);
+
         return [
             'file_url' => route('certificates.view', $this->id, false),
             'download_url' => route('certificates.download', $this->id, false),
-            'thumbnail_url' => route('certificates.thumbnail', $this->id, false),
+            'thumbnail_url' => route('certificates.thumbnail', ['certificate' => $this->id, 'v' => $thumbVersion], false),
         ];
     }
 

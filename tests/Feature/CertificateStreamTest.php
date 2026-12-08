@@ -28,14 +28,14 @@ test('home and api certificate URLs stay relative across hosts without cache poi
     $cached = Cache::get('portfolio_home_payload');
     expect($cached)->toBeArray()
         ->and($cached['initialCertificates'])->toHaveCount(1)
-        ->and($cached['initialCertificates'][0]['thumbnail_url'])->toBe("/certificates/{$cert->id}/thumbnail")
+        ->and($cached['initialCertificates'][0]['thumbnail_url'])->toStartWith("/certificates/{$cert->id}/thumbnail?v=")
         ->and($cached['initialCertificates'][0]['file_url'])->toBe("/certificates/{$cert->id}/view")
         ->and($cached['initialCertificates'][0]['download_url'])->toBe("/certificates/{$cert->id}/download");
 
     // API endpoint also returns relative URLs
     $this->getJson('/api/certificates')
         ->assertOk()
-        ->assertJsonPath('0.thumbnail_url', "/certificates/{$cert->id}/thumbnail")
+        ->assertJsonPath('0.thumbnail_url', $cached['initialCertificates'][0]['thumbnail_url'])
         ->assertJsonPath('0.file_url', "/certificates/{$cert->id}/view")
         ->assertJsonPath('0.download_url', "/certificates/{$cert->id}/download");
 });
