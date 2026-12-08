@@ -14,22 +14,11 @@ class CertificateController extends Controller
     public function index(): JsonResponse
     {
         $certificates = Certificate::orderBy('id', 'asc')->get()->map(function ($cert) {
-            $path = $cert->file_path;
-            if ($path) {
-                if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-                    $cert->file_url = $path;
-                    $cert->download_url = $path;
-                    $cert->thumbnail_url = $path;
-                } else {
-                    $cert->file_url = route('certificates.view', $cert->id);
-                    $cert->download_url = route('certificates.download', $cert->id);
-                    $cert->thumbnail_url = route('certificates.thumbnail', $cert->id);
-                }
-            } else {
-                $cert->file_url = null;
-                $cert->download_url = null;
-                $cert->thumbnail_url = null;
-            }
+            $urls = $cert->resolvePublicUrls();
+            $cert->setAttribute('file_url', $urls['file_url']);
+            $cert->setAttribute('download_url', $urls['download_url']);
+            $cert->setAttribute('thumbnail_url', $urls['thumbnail_url']);
+
             return $cert;
         });
 

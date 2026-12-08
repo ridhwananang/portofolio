@@ -67,28 +67,9 @@ class HomeController extends Controller
                 ];
             })->values()->toArray();
 
-            // 4. Sertifikasi & Kelulusan (Secure Masked URLs - Hides Raw Object Storage Bucket)
+            // 4. Sertifikasi & Kelulusan (Secure Masked Relative URLs - Prevents Cross-Domain Cache Poisoning)
             $certificatesData = Certificate::orderBy('id', 'asc')->get()->map(function ($cert) {
-                $path = $cert->file_path;
-                $fileUrl = null;
-                $downloadUrl = null;
-                $thumbnailUrl = null;
-
-                if ($path) {
-                    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-                        $fileUrl = $path;
-                        $downloadUrl = $path;
-                        $thumbnailUrl = $path;
-                    } else {
-                        $fileUrl = route('certificates.view', $cert->id);
-                        $downloadUrl = route('certificates.download', $cert->id);
-                        $thumbnailUrl = route('certificates.thumbnail', $cert->id);
-                    }
-                }
-
-                $skills = is_string($cert->skills)
-                    ? (json_decode($cert->skills, true) ?: [])
-                    : (is_array($cert->skills) ? $cert->skills : []);
+                $urls = $cert->resolvePublicUrls();
 
                 return [
                     'id' => $cert->id,
@@ -98,11 +79,11 @@ class HomeController extends Controller
                     'credential_id' => $cert->credential_id,
                     'date' => $cert->date,
                     'duration' => $cert->duration,
-                    'skills' => $skills,
+                    'skills' => $cert->skills ?? [],
                     'file_path' => $cert->file_path,
-                    'file_url' => $fileUrl,
-                    'download_url' => $downloadUrl,
-                    'thumbnail_url' => $thumbnailUrl,
+                    'file_url' => $urls['file_url'],
+                    'download_url' => $urls['download_url'],
+                    'thumbnail_url' => $urls['thumbnail_url'],
                 ];
             })->values()->toArray();
 

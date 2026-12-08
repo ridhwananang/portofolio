@@ -61,7 +61,7 @@ Route::get('/certificates/{certificate}/download', [App\Http\Controllers\Certifi
     ->middleware('throttle:30,1')
     ->name('certificates.download');
 Route::get('/certificates/{certificate}/thumbnail', [App\Http\Controllers\CertificateStreamController::class, 'thumbnail'])
-    ->middleware('throttle:120,1')
+    ->middleware('throttle:600,1')
     ->name('certificates.thumbnail');
 
 Route::middleware(['auth', 'verified'])->group(function () {

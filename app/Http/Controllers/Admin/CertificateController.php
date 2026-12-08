@@ -15,39 +15,12 @@ class CertificateController extends Controller
 {
     public function index(): Response
     {
-        $disk = config('filesystems.default');
-        $certificates = Certificate::orderBy('id', 'desc')->get()->map(function ($cert) use ($disk) {
-            $path = $cert->file_path;
-            if ($path) {
-                $filename = basename($path);
-                $thumbnailName = pathinfo($filename, PATHINFO_FILENAME) . '.webp';
+        $certificates = Certificate::orderBy('id', 'desc')->get()->map(function ($cert) {
+            $urls = $cert->resolvePublicUrls();
+            $cert->setAttribute('file_url', $urls['file_url']);
+            $cert->setAttribute('download_url', $urls['download_url']);
+            $cert->setAttribute('thumbnail_url', $urls['thumbnail_url']);
 
-                // 1. Storage disk certificates/thumbnails (Cloud Storage / S3 ready)
-                if (Storage::disk($disk)->exists('certificates/thumbnails/' . $thumbnailName)) {
-                    $cert->thumbnail_url = Storage::disk($disk)->url('certificates/thumbnails/' . $thumbnailName);
-                } elseif (!str_starts_with($path, '/') && !str_starts_with($path, 'http')) {
-                    $extension = pathinfo($path, PATHINFO_EXTENSION);
-                    $thumbPathStorage = str_replace('.' . $extension, '_thumb.webp', $path);
-                    if (Storage::disk($disk)->exists($thumbPathStorage)) {
-                        $cert->thumbnail_url = Storage::disk($disk)->url($thumbPathStorage);
-                    }
-                } elseif (file_exists(public_path('images/Sertifikat/thumbnails/' . $thumbnailName))) {
-                    $cert->thumbnail_url = '/images/Sertifikat/thumbnails/' . $thumbnailName;
-                }
-
-                if (str_starts_with($path, '/') || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-                    $cert->file_url = $path;
-                } else {
-                    $cert->file_url = Storage::disk($disk)->url($path);
-                }
-
-                if (! $cert->thumbnail_url) {
-                    $cert->thumbnail_url = $cert->file_url;
-                }
-            } else {
-                $cert->file_url = null;
-                $cert->thumbnail_url = null;
-            }
             return $cert;
         });
 
@@ -80,13 +53,10 @@ class CertificateController extends Controller
 
     public function edit(Certificate $certificate): Response
     {
-        $path = $certificate->file_path;
-        $disk = config('filesystems.default');
-        if ($path) {
-            $certificate->file_url = str_starts_with($path, 'http') || str_starts_with($path, '/')
-                ? $path
-                : Storage::disk($disk)->url($path);
-        }
+        $urls = $certificate->resolvePublicUrls();
+        $certificate->setAttribute('file_url', $urls['file_url']);
+        $certificate->setAttribute('download_url', $urls['download_url']);
+        $certificate->setAttribute('thumbnail_url', $urls['thumbnail_url']);
 
         return Inertia::render('admin/certificates/edit', [
             'certificate' => $certificate,

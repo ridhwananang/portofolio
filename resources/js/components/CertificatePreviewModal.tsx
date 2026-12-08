@@ -1,12 +1,18 @@
-import { ExternalLink, Download, Eye } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Download, ExternalLink, Eye } from 'lucide-react';
+import { useState } from 'react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 
 interface CertificatePreviewModalProps {
     isOpen: boolean;
     onClose: () => void;
     fileUrl: string | null;
     downloadUrl?: string | null;
-    thumbnailUrl: string | null;
+    thumbnailUrl?: string | null;
     title: string | null;
 }
 
@@ -18,16 +24,23 @@ export default function CertificatePreviewModal({
     thumbnailUrl,
     title,
 }: CertificatePreviewModalProps) {
+    const [failedThumbnailUrl, setFailedThumbnailUrl] = useState<string | null>(
+        null,
+    );
+
     if (!fileUrl) {
         return null;
     }
 
     // Detect if the file is a PDF
-    const isPdf = fileUrl.toLowerCase().endsWith('.pdf') || fileUrl.includes('/view');
+    const isPdf =
+        fileUrl.toLowerCase().endsWith('.pdf') || fileUrl.includes('/view');
+    const canShowThumbnail =
+        Boolean(thumbnailUrl) && failedThumbnailUrl !== thumbnailUrl;
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="flex h-[92vh] w-[95vw] sm:max-w-5xl flex-col overflow-hidden rounded-2xl border-slate-200/50 bg-white/95 p-0 shadow-2xl backdrop-blur-md md:rounded-[2rem] dark:border-slate-800/80 dark:bg-slate-950/95">
+            <DialogContent className="flex h-[92vh] w-[95vw] flex-col overflow-hidden rounded-2xl border-slate-200/50 bg-white/95 p-0 shadow-2xl backdrop-blur-md sm:max-w-5xl md:rounded-[2rem] dark:border-slate-800/80 dark:bg-slate-950/95">
                 <DialogDescription className="sr-only">
                     Pratinjau sertifikat {title}
                 </DialogDescription>
@@ -66,11 +79,14 @@ export default function CertificatePreviewModal({
 
                 {/* Main Preview Container */}
                 <div className="relative flex w-full flex-1 items-center justify-center overflow-hidden bg-slate-100/50 dark:bg-slate-900/30">
-                    {thumbnailUrl ? (
+                    {canShowThumbnail && thumbnailUrl ? (
                         <div className="flex h-full max-h-full w-full items-center justify-center overflow-auto p-6">
                             <img
                                 src={thumbnailUrl}
                                 alt={`Sertifikat ${title}`}
+                                onError={() =>
+                                    setFailedThumbnailUrl(thumbnailUrl)
+                                }
                                 className="max-h-full max-w-full rounded-lg border border-slate-200/50 object-contain shadow-md dark:border-slate-800"
                             />
                         </div>
