@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { CalendarDays, FolderKanban, Plus, Sparkles, Zap } from 'lucide-react';
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import { PMS_CARD_SURFACE_CLASS } from './cockpit-utils';
 
 interface CockpitHeroBannerProps {
     isAdmin: boolean;
@@ -16,7 +17,7 @@ export function CockpitHeroBanner({ isAdmin }: CockpitHeroBannerProps) {
     }).format(new Date());
 
     return (
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/70 p-6 sm:p-8 backdrop-blur-2xl shadow-lg shadow-slate-900/[0.03] dark:shadow-black/30">
+        <section className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 ${PMS_CARD_SURFACE_CLASS}`}>
             {/* Ambient Luxury Glows */}
             <div
                 aria-hidden="true"

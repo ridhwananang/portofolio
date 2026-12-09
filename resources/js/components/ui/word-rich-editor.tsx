@@ -1290,7 +1290,7 @@ export function WordDocumentViewer({
     if (!content || !content.trim()) {
         return (
             <div
-                className={`rounded-2xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400 italic dark:border-slate-800 ${className}`}
+                className={`rounded-2xl border border-dashed border-slate-200/90 bg-gradient-to-b from-white/75 to-slate-50/75 p-6 text-center text-xs text-slate-400 italic shadow-[0_8px_20px_-12px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/10 dark:from-slate-900/55 dark:to-slate-950/75 dark:shadow-[0_12px_26px_-12px_rgba(0,0,0,0.65)] ${className}`}
             >
                 Belum ada data dokumen terisi.
             </div>
@@ -1302,15 +1302,21 @@ export function WordDocumentViewer({
 
     return (
         <div
-            className={`w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 break-words shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900 ${className}`}
+            className={`relative w-full max-w-full min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-b from-white/95 via-white/90 to-slate-50/90 p-6 break-words shadow-[0_14px_28px_-14px_rgba(15,23,42,0.13),0_4px_10px_-4px_rgba(15,23,42,0.06),inset_0_-14px_22px_-20px_rgba(15,23,42,0.08)] backdrop-blur-2xl transition-all duration-300 hover:border-violet-500/35 sm:p-8 dark:border-white/10 dark:from-slate-900/80 dark:via-slate-900/75 dark:to-slate-950/90 dark:shadow-[0_20px_38px_-14px_rgba(0,0,0,0.75),0_8px_16px_-6px_rgba(0,0,0,0.48),inset_0_-20px_28px_-18px_rgba(0,0,0,0.68)] ${className}`}
         >
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/35 to-transparent"
+            />
             {label && (
-                <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-3 text-xs font-bold tracking-wider text-violet-700 uppercase dark:border-slate-800 dark:text-violet-300">
-                    <span className="flex items-center gap-2">
-                        <FileText className="size-4" />
-                        {label}
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3.5 text-xs font-bold tracking-wider text-violet-700 uppercase dark:border-white/[0.08] dark:text-violet-300">
+                    <span className="flex items-center gap-2.5">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-300">
+                            <FileText className="size-3.5" />
+                        </span>
+                        <span>{label}</span>
                     </span>
-                    <span className="text-[10px] font-normal text-slate-400">
+                    <span className="rounded-full border border-slate-200/80 bg-slate-100/75 px-2.5 py-0.5 text-[10px] font-medium tracking-normal text-slate-500 normal-case tabular-nums dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400">
                         {wordCount} kata • ~{readingTime} min baca
                     </span>
                 </div>

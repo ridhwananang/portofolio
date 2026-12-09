@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import {
+    PMS_CARD_SURFACE_CLASS,
+    PMS_INNER_LIGHT_CARD_CLASS,
+    PMS_SUBCARD_SURFACE_CLASS,
+} from '@/components/studio/pms/cockpit/cockpit-utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -355,7 +360,7 @@ export function ClientPortalPanel({
     return (
         <div className="space-y-3.5">
             {/* 1. Status & Tautan Portal */}
-            <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/75 p-4 dark:border-white/[0.08] dark:bg-slate-950/60">
+            <div className={cn('space-y-3 p-4', PMS_SUBCARD_SURFACE_CLASS)}>
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex flex-wrap items-center gap-2">
                         <Badge
@@ -604,7 +609,7 @@ export function ClientPortalPanel({
             {isAdmin ? (
                 <>
                     {/* 2. Proteksi PIN Opsional (Independen) */}
-                    <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
+                    <div className={cn('rounded-2xl p-4', PMS_INNER_LIGHT_CARD_CLASS)}>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
@@ -741,7 +746,7 @@ export function ClientPortalPanel({
             </div>
 
             {/* 3. Email Penerima & Pengiriman Langsung */}
-            <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
+            <div className={cn('space-y-3 rounded-2xl p-4', PMS_INNER_LIGHT_CARD_CLASS)}>
                 <div className="space-y-1.5">
                     <Label
                         htmlFor={`portal-email-${variant}`}
@@ -815,7 +820,7 @@ export function ClientPortalPanel({
             </div>
                 </>
             ) : (
-                <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
+                <div className={cn('rounded-2xl p-4', PMS_INNER_LIGHT_CARD_CLASS)}>
                     <div className="flex items-start gap-3">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
                             <ShieldCheck className="size-4" />
@@ -839,13 +844,13 @@ export function ClientPortalPanel({
 
             {/* 4. Ringkasan Tampilan Portal (Tab View Only) */}
             {variant === 'tab' && (
-                <div className="space-y-3 rounded-3xl border border-cyan-500/20 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-violet-500/5 p-5 dark:bg-slate-900/60">
+                <div className={cn('space-y-3 rounded-3xl p-5', PMS_CARD_SURFACE_CLASS)}>
                     <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                         <ShieldCheck className="size-4 text-cyan-500" />
                         Konten yang Dapat Dipantau Klien
                     </h4>
                     <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-                        <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+                        <div className={cn('space-y-1 p-3.5', PMS_SUBCARD_SURFACE_CLASS)}>
                             <strong className="block text-slate-800 dark:text-slate-200">
                                 Siklus Sprint &amp; Tugas
                             </strong>
@@ -854,7 +859,7 @@ export function ClientPortalPanel({
                                 penanggung jawab teknis.
                             </p>
                         </div>
-                        <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+                        <div className={cn('space-y-1 p-3.5', PMS_SUBCARD_SURFACE_CLASS)}>
                             <strong className="block text-slate-800 dark:text-slate-200">
                                 Subtask &amp; Vault Berkas
                             </strong>
@@ -863,7 +868,7 @@ export function ClientPortalPanel({
                                 dan dokumen deliverable.
                             </p>
                         </div>
-                        <div className="space-y-1 rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-950/70">
+                        <div className={cn('space-y-1 p-3.5', PMS_SUBCARD_SURFACE_CLASS)}>
                             <strong className="block text-slate-800 dark:text-slate-200">
                                 Timeline Jadwal Visual
                             </strong>

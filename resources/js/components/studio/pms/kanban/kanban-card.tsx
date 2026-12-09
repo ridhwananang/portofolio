@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import {
+    PMS_INNER_LIGHT_CARD_CLASS,
     PRIORITY_META,
     TASK_STATUS_META,
 } from '@/components/studio/pms/cockpit/cockpit-utils';
@@ -100,12 +101,12 @@ export function KanbanCard({
                 onDragOver={(e) => onCardDragOver(e, task.id)}
                 onDragLeave={() => onCardDragLeave(task.id)}
                 onDrop={onCardDrop}
-                className={`group relative cursor-grab overflow-hidden rounded-2xl border bg-white/95 pr-3.5 pl-4 transition-all duration-200 active:cursor-grabbing dark:bg-[#0f172a]/92 ${
+                className={`group relative cursor-grab overflow-hidden rounded-2xl pr-3.5 pl-4 transition-all duration-200 active:cursor-grabbing ${
                     density === 'compact' ? 'py-2.5' : 'py-3.5'
                 } ${
                     isBeingDragged
-                        ? 'scale-[0.97] rotate-[1deg] border-dashed border-violet-500 opacity-40 shadow-lg'
-                        : 'border-slate-200/90 shadow-xs hover:-translate-y-0.5 hover:border-violet-500/45 hover:shadow-xl hover:shadow-violet-500/[0.08] dark:border-white/10'
+                        ? 'scale-[0.97] rotate-[1deg] border border-dashed border-violet-500 bg-white/95 opacity-40 shadow-lg dark:bg-[#0f172a]/92'
+                        : `${PMS_INNER_LIGHT_CARD_CLASS} hover:-translate-y-0.5 hover:border-violet-500/45 dark:hover:border-violet-400/35`
                 }`}
             >
                 {/* Priority Accent Left Strip */}

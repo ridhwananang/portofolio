@@ -4,6 +4,17 @@ export interface StatusVisualMeta {
     dotClass: string;
 }
 
+export const PMS_CARD_ELEVATION_CLASS =
+    'bg-gradient-to-b from-white/95 via-white/90 to-slate-50/90 backdrop-blur-2xl shadow-[0_14px_28px_-14px_rgba(15,23,42,0.13),0_4px_10px_-4px_rgba(15,23,42,0.06),inset_0_-14px_22px_-20px_rgba(15,23,42,0.08)] dark:from-slate-900/80 dark:via-slate-900/75 dark:to-slate-950/90 dark:shadow-[0_20px_38px_-14px_rgba(0,0,0,0.75),0_8px_16px_-6px_rgba(0,0,0,0.48),inset_0_-20px_28px_-18px_rgba(0,0,0,0.68)]';
+
+export const PMS_CARD_SURFACE_CLASS = `border border-slate-200/90 dark:border-white/10 ${PMS_CARD_ELEVATION_CLASS}`;
+
+export const PMS_SUBCARD_SURFACE_CLASS =
+    'rounded-2xl border border-slate-200/85 bg-gradient-to-b from-slate-50/95 to-slate-100/85 shadow-[0_8px_18px_-10px_rgba(15,23,42,0.10),0_2px_6px_-2px_rgba(15,23,42,0.04),inset_0_-10px_16px_-14px_rgba(15,23,42,0.07)] dark:border-white/[0.08] dark:from-slate-950/60 dark:to-slate-950/90 dark:shadow-[0_12px_24px_-12px_rgba(0,0,0,0.65),0_4px_10px_-4px_rgba(0,0,0,0.42),inset_0_-14px_20px_-14px_rgba(0,0,0,0.62)]';
+
+export const PMS_INNER_LIGHT_CARD_CLASS =
+    'border border-slate-200/90 bg-gradient-to-b from-white via-white to-slate-50/95 shadow-[0_10px_22px_-12px_rgba(15,23,42,0.12),0_3px_8px_-3px_rgba(15,23,42,0.05),inset_0_-12px_18px_-16px_rgba(15,23,42,0.07)] dark:border-white/[0.09] dark:from-slate-900/85 dark:via-slate-900/80 dark:to-slate-950/92 dark:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.70),0_5px_12px_-4px_rgba(0,0,0,0.45),inset_0_-16px_22px_-16px_rgba(0,0,0,0.62)]';
+
 export const PROJECT_STATUS_META: Record<string, StatusVisualMeta> = {
     planning: {
         label: 'Planning',

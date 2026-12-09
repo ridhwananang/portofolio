@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import type { PmsStats } from '@/types/pms';
-import { formatCurrencyIdr } from './cockpit-utils';
+import { formatCurrencyIdr, PMS_CARD_SURFACE_CLASS } from './cockpit-utils';
 
 interface CockpitMetricConstellationProps {
     stats: PmsStats;
@@ -173,7 +173,7 @@ export function CockpitMetricConstellation({ stats, isAdmin }: CockpitMetricCons
                     <Link
                         key={card.key}
                         href={card.href}
-                        className="group relative overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/65 p-5 backdrop-blur-xl shadow-sm hover:shadow-lg hover:border-violet-500/35 dark:hover:border-violet-400/30 transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between"
+                        className={`group relative overflow-hidden rounded-2xl p-5 hover:border-violet-500/35 dark:hover:border-violet-400/30 transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between ${PMS_CARD_SURFACE_CLASS}`}
                     >
                         <div>
                             <div className="flex items-center justify-between gap-2">

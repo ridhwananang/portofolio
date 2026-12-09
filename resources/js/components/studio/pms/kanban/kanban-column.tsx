@@ -1,5 +1,6 @@
 import { Layers, Plus } from 'lucide-react';
 import React from 'react';
+import { PMS_CARD_ELEVATION_CLASS } from '@/components/studio/pms/cockpit/cockpit-utils';
 import type { TaskStatus } from '@/components/studio/pms/kanban-task-modal';
 import { Button } from '@/components/ui/button';
 import type { PmsTask } from '@/types/pms';
@@ -93,7 +94,7 @@ export function KanbanColumn({
             } ${
                 isDropHovered
                     ? column.dropHighlightClass
-                    : `${column.borderClass} bg-slate-50/85 shadow-sm dark:bg-[#0c152a]/70`
+                    : `${column.borderClass} ${PMS_CARD_ELEVATION_CLASS}`
             }`}
         >
             {/* Column Top Hairline Accent */}

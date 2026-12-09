@@ -19,6 +19,8 @@ import {
     formatDateRangeId,
     formatDaysRemainingBadge,
     getInitials,
+    PMS_CARD_SURFACE_CLASS,
+    PMS_SUBCARD_SURFACE_CLASS,
     PRIORITY_META,
     PROJECT_STATUS_META,
     resolveAvatarUrl,
@@ -189,7 +191,7 @@ function SpotlightProjectCard({ project, isAdmin }: { project: PmsProjectHealth;
     ];
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/85 dark:bg-slate-900/70 p-6 sm:p-7 backdrop-blur-xl shadow-md hover:border-violet-500/35 transition-all">
+        <div className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 hover:border-violet-500/35 transition-all ${PMS_CARD_SURFACE_CLASS}`}>
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-indigo-500/10 blur-3xl"
@@ -332,7 +334,7 @@ function SpotlightProjectCard({ project, isAdmin }: { project: PmsProjectHealth;
                         {taskStages.map((stage) => (
                             <div
                                 key={stage.label}
-                                className="flex items-center justify-between px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/70 dark:border-white/5"
+                                className={`flex items-center justify-between px-3 py-2 rounded-xl ${PMS_SUBCARD_SURFACE_CLASS}`}
                             >
                                 <span className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
                                     <span className={`size-2 rounded-full ${stage.dot}`} />
@@ -375,7 +377,7 @@ function CompactProjectCard({ project, isAdmin }: { project: PmsProjectHealth; i
     const daysBadge = formatDaysRemainingBadge(project.days_left);
 
     return (
-        <div className="group rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/65 p-5 backdrop-blur-xl shadow-sm hover:shadow-lg hover:border-violet-500/40 transition-all flex flex-col justify-between">
+        <div className={`group rounded-2xl p-5 hover:border-violet-500/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between ${PMS_CARD_SURFACE_CLASS}`}>
             <Link
                 href={`/studio/pms/projects/${project.id}`}
                 className="block flex-1 focus:outline-none"

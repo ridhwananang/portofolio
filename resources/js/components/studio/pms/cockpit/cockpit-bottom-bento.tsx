@@ -29,6 +29,8 @@ import {
     formatDaysRemainingBadge,
     formatShortDateId,
     getInitials,
+    PMS_CARD_SURFACE_CLASS,
+    PMS_SUBCARD_SURFACE_CLASS,
     PRIORITY_META,
     resolveAvatarUrl,
     SPRINT_STATUS_META,
@@ -164,7 +166,7 @@ return;
     return (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left 7 Columns: Interactive Task & Deadline Radar */}
-            <div className="lg:col-span-7 flex flex-col rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/65 p-5 sm:p-6 backdrop-blur-xl shadow-sm">
+            <div className={`lg:col-span-7 flex flex-col rounded-3xl p-5 sm:p-6 ${PMS_CARD_SURFACE_CLASS}`}>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-white/10">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -241,7 +243,7 @@ return;
                             return (
                                 <div
                                     key={task.id}
-                                    className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/70 dark:border-white/5 bg-slate-50/70 dark:bg-slate-950/45 hover:border-violet-500/35 hover:bg-white dark:hover:bg-slate-900/80 transition-all"
+                                    className={`group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 hover:border-violet-500/35 transition-all ${PMS_SUBCARD_SURFACE_CLASS}`}
                                 >
                                     <div className="min-w-0 space-y-1.5 flex-1">
                                         <div className="flex items-center gap-2">
@@ -368,7 +370,7 @@ return;
             {/* Right 5 Columns: Workload Balance & Active Sprint Cycles */}
             <div className="lg:col-span-5 flex flex-col gap-6">
                 {/* 1. Workload Balance / Task Pipeline Distribution */}
-                <div className="rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/65 p-5 sm:p-6 backdrop-blur-xl shadow-sm space-y-4">
+                <div className={`rounded-3xl p-5 sm:p-6 space-y-4 ${PMS_CARD_SURFACE_CLASS}`}>
                     <div className="flex items-center justify-between gap-2">
                         <div>
                             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -411,7 +413,7 @@ return;
                             <Link
                                 key={seg.key}
                                 href="/studio/pms/tasks"
-                                className="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200/70 dark:border-white/5 bg-slate-50/70 dark:bg-slate-950/40 hover:border-violet-500/30 transition-all"
+                                className={`flex items-center justify-between px-3 py-2 rounded-xl hover:border-violet-500/30 transition-all ${PMS_SUBCARD_SURFACE_CLASS}`}
                             >
                                 <span className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                                     <span className={`size-2 rounded-full ${seg.dotClass}`} />
@@ -426,7 +428,7 @@ return;
                 </div>
 
                 {/* 2. Active & Planned Sprints Spotlight */}
-                <div className="flex-1 rounded-3xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-slate-900/65 p-5 sm:p-6 backdrop-blur-xl shadow-sm flex flex-col justify-between space-y-4">
+                <div className={`flex-1 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4 ${PMS_CARD_SURFACE_CLASS}`}>
                     <div className="flex items-center justify-between gap-2">
                         <div>
                             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -471,7 +473,7 @@ return;
                                     <Link
                                         key={sprint.id}
                                         href={`/studio/pms/sprints?project_id=${sprint.project_id}`}
-                                        className="block p-3.5 rounded-2xl border border-slate-200/70 dark:border-white/5 bg-slate-50/70 dark:bg-slate-950/45 hover:border-violet-500/35 transition-all space-y-2.5"
+                                        className={`block p-3.5 hover:border-violet-500/35 transition-all space-y-2.5 ${PMS_SUBCARD_SURFACE_CLASS}`}
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="min-w-0">

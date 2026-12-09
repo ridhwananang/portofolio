@@ -9,6 +9,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { WordRichEditor, WordDocumentViewer } from '@/components/ui/word-rich-editor';
 import { ClientPortalPanel } from '@/components/studio/pms/client-portal-panel';
+import {
+    PMS_CARD_SURFACE_CLASS,
+    PMS_INNER_LIGHT_CARD_CLASS,
+    PMS_SUBCARD_SURFACE_CLASS,
+    PRIORITY_META,
+    PROJECT_STATUS_META,
+    SPRINT_STATUS_META,
+    TASK_STATUS_META,
+} from '@/components/studio/pms/cockpit/cockpit-utils';
 import { AttachmentDropzone } from '@/components/studio/pms/attachments/attachment-dropzone';
 import { AttachmentPreviewModal } from '@/components/studio/pms/attachments/attachment-preview-modal';
 import {
@@ -149,6 +158,29 @@ const FINANCE_EXPENSE_PRESETS = [
     'Aset Desain & UI Kit',
     'Honor Tenaga Ahli',
 ];
+
+const WORKSPACE_CARD_CLASS = `relative overflow-hidden rounded-3xl ${PMS_CARD_SURFACE_CLASS}`;
+
+const WORKSPACE_SUBCARD_CLASS = PMS_SUBCARD_SURFACE_CLASS;
+
+const HAIRLINE_TONES = {
+    violet: 'via-violet-500/45',
+    amber: 'via-amber-500/45',
+    emerald: 'via-emerald-500/45',
+    cyan: 'via-cyan-500/45',
+    indigo: 'via-indigo-500/45',
+} as const;
+
+type HairlineTone = keyof typeof HAIRLINE_TONES;
+
+function CardTopHairline({ tone = 'violet' }: { tone?: HairlineTone }) {
+    return (
+        <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent ${HAIRLINE_TONES[tone]} to-transparent`}
+        />
+    );
+}
 
 export default function ProjectShow({
     project,
@@ -300,7 +332,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
             clearTimeout(t2);
             window.removeEventListener('resize', checkTabScroll);
         };
-    }, []);
+    }, [is_admin]);
 
     const scrollTabs = (direction: 'left' | 'right') => {
         if (!tabsTrackRef.current) return;
@@ -831,79 +863,129 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
             <div className="w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
                 {/* 1. Master Workspace Header */}
-                <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-6 md:p-8 backdrop-blur-2xl shadow-lg">
-                    <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-                        <div className="space-y-3 flex-1">
-                            <div className="flex items-center gap-3">
+                <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 md:p-7`}>
+                    {/* Ambient Glows & Top Specular Hairline */}
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-24 -left-16 size-64 rounded-full bg-violet-600/12 dark:bg-violet-600/20 blur-3xl"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-24 right-4 size-64 rounded-full bg-cyan-500/10 dark:bg-cyan-500/15 blur-3xl"
+                    />
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/45 to-transparent"
+                    />
+
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+                        <div className="space-y-3 flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Link
                                     href="/studio/pms/projects"
-                                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                                    title="Kembali ke Daftar Proyek"
+                                    className="size-8 rounded-xl border border-slate-200/90 dark:border-white/10 bg-white/80 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-violet-500/40 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all shrink-0 shadow-2xs"
                                 >
                                     <ArrowLeft className="size-4" />
                                 </Link>
-                                <span className="font-mono text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-lg">
+                                <span className="font-mono text-[11px] font-bold tracking-wider text-violet-700 dark:text-violet-300 bg-violet-500/10 border border-violet-500/25 px-2.5 py-1 rounded-lg">
                                     {project.code}
                                 </span>
-                                <Badge
-                                    variant="outline"
-                                    className="capitalize font-semibold text-xs border-violet-500/30 text-violet-600 dark:text-violet-400 bg-violet-500/10"
-                                >
-                                    {project.priority} priority
-                                </Badge>
+                                {(() => {
+                                    const priorityMeta = PRIORITY_META[project.priority] ?? PRIORITY_META.medium;
+                                    return (
+                                        <Badge
+                                            variant="outline"
+                                            className={`font-semibold text-[11px] rounded-lg px-2.5 py-0.5 ${priorityMeta.badgeClass}`}
+                                        >
+                                            Prioritas {priorityMeta.label}
+                                        </Badge>
+                                    );
+                                })()}
                                 {project.project_order && (
-                                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-xs">
+                                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[11px] rounded-lg px-2.5 py-0.5">
                                         Client Order #{project.project_order.tracking_code}
                                     </Badge>
                                 )}
                                 {user_role_in_project && (
-                                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 text-xs font-semibold gap-1.5 py-0.5 px-2.5">
+                                    <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 text-[11px] font-semibold gap-1.5 py-0.5 px-2.5 rounded-lg">
                                         <Shield className="size-3 text-emerald-500" />
                                         Peran Anda: {user_role_in_project}
                                     </Badge>
                                 )}
                             </div>
 
-                            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
+                            <h1 className="font-[family-name:var(--font-brand)] text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                                 {project.name}
                             </h1>
 
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600 dark:text-slate-400 font-medium">
-                                <span>Klien: <strong className="text-slate-800 dark:text-slate-200">{project.client}</strong></span>
-                                <span>Mulai: {project.start_date ? new Date(project.start_date).toLocaleDateString('id-ID') : '-'}</span>
-                                <span>Deadline: {project.end_date ? new Date(project.end_date).toLocaleDateString('id-ID') : '-'}</span>
-                                <span>Lead / Created by: {project.creator?.name ?? 'Admin'}</span>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                                <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-100/75 dark:bg-white/[0.04] px-2.5 py-1 font-medium">
+                                    <UserCheck className="size-3.5 text-cyan-500 shrink-0" />
+                                    <span className="text-slate-500 dark:text-slate-400">Klien:</span>
+                                    <strong className="font-semibold text-slate-900 dark:text-white">{project.client}</strong>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-100/75 dark:bg-white/[0.04] px-2.5 py-1 font-medium">
+                                    <Calendar className="size-3.5 text-violet-500 shrink-0" />
+                                    <span className="text-slate-500 dark:text-slate-400">Jadwal:</span>
+                                    <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                                        {project.start_date ? new Date(project.start_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
+                                        {' → '}
+                                        {project.end_date ? new Date(project.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
+                                    </strong>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 dark:border-white/[0.07] bg-slate-100/75 dark:bg-white/[0.04] px-2.5 py-1 font-medium">
+                                    <User className="size-3.5 text-indigo-500 shrink-0" />
+                                    <span className="text-slate-500 dark:text-slate-400">Lead:</span>
+                                    <strong className="font-semibold text-slate-800 dark:text-slate-200">{project.creator?.name ?? 'Admin'}</strong>
+                                </span>
                             </div>
                         </div>
 
-                        {/* Top Right Controls: Status & Metrics */}
-                        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3 shrink-0 w-full lg:w-auto">
+                        {/* Top Right Controls: Status & Actions */}
+                        <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-2.5 shrink-0 w-full lg:w-auto">
                             <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
-                                <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold whitespace-nowrap">Status Proyek:</span>
-                                <Select
-                                    value={project.status}
-                                    onValueChange={handleStatusChange}
-                                    disabled={isUpdatingStatus}
-                                >
-                                    <SelectTrigger className="w-36 sm:w-40 h-9 rounded-xl bg-white dark:bg-slate-950 font-semibold text-xs border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-                                        <SelectItem value="planning">Planning</SelectItem>
-                                        <SelectItem value="in_progress">In Progress</SelectItem>
-                                        <SelectItem value="review">Review / QA</SelectItem>
-                                        <SelectItem value="completed">Completed</SelectItem>
-                                        <SelectItem value="on_hold">On Hold</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                <span className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold whitespace-nowrap">Status Proyek:</span>
+                                {is_admin ? (
+                                    <Select
+                                        value={project.status}
+                                        onValueChange={handleStatusChange}
+                                        disabled={isUpdatingStatus}
+                                    >
+                                        <SelectTrigger className="w-36 sm:w-40 h-9 rounded-xl bg-white/90 dark:bg-slate-950/75 font-semibold text-xs border-slate-200/90 dark:border-white/10 text-slate-800 dark:text-slate-100 shadow-2xs">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent className="rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+                                            <SelectItem value="planning">Planning</SelectItem>
+                                            <SelectItem value="in_progress">In Progress</SelectItem>
+                                            <SelectItem value="review">Review / QA</SelectItem>
+                                            <SelectItem value="completed">Completed</SelectItem>
+                                            <SelectItem value="on_hold">On Hold</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                ) : (() => {
+                                    const statusMeta = PROJECT_STATUS_META[project.status] ?? PROJECT_STATUS_META.in_progress;
+                                    return (
+                                        <Badge variant="outline" className={`h-8 px-3 rounded-xl text-xs font-bold gap-2 ${statusMeta.badgeClass}`}>
+                                            <span className="relative flex size-2">
+                                                {project.status === 'in_progress' && (
+                                                    <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${statusMeta.dotClass}`} />
+                                                )}
+                                                <span className={`relative inline-flex size-2 rounded-full ${statusMeta.dotClass}`} />
+                                            </span>
+                                            {statusMeta.label}
+                                        </Badge>
+                                    );
+                                })()}
                             </div>
 
-                            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                                 {is_admin ? (
                                     <Button
                                         size="sm"
                                         variant="outline"
                                         onClick={() => setIsClientPortalModalOpen(true)}
-                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9 text-xs font-semibold cursor-pointer border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10"
+                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9.5 px-3.5 text-xs font-semibold whitespace-nowrap cursor-pointer border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10 transition-all"
                                     >
                                         <ShieldCheck className="size-3.5 text-cyan-500" /> Portal Klien
                                     </Button>
@@ -912,7 +994,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         asChild
                                         size="sm"
                                         variant="outline"
-                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9 text-xs font-semibold cursor-pointer border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10"
+                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9.5 px-3.5 text-xs font-semibold whitespace-nowrap cursor-pointer border-cyan-500/35 bg-cyan-500/10 text-cyan-700 dark:text-cyan-200 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10 transition-all"
                                     >
                                         <a
                                             href={portalUrl}
@@ -929,7 +1011,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 <Button
                                     size="sm"
                                     onClick={() => setIsTaskModalOpen(true)}
-                                    className="flex-1 sm:flex-none rounded-xl bg-violet-600 hover:bg-violet-700 text-white gap-1.5 h-9 text-xs font-semibold cursor-pointer shadow-sm shadow-violet-500/25"
+                                    className="flex-1 sm:flex-none rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white gap-1.5 h-9.5 px-4 text-xs font-bold whitespace-nowrap cursor-pointer shadow-md shadow-violet-500/25 hover:-translate-y-0.5 transition-all"
                                 >
                                     <Plus className="size-3.5" /> Tambah Tugas
                                 </Button>
@@ -938,7 +1020,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         size="sm"
                                         variant="outline"
                                         onClick={() => setIsSprintModalOpen(true)}
-                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9 text-xs font-semibold cursor-pointer border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9.5 px-3.5 text-xs font-semibold whitespace-nowrap cursor-pointer border-slate-200/90 dark:border-white/10 bg-white/80 dark:bg-slate-950/70 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
                                     >
                                         <Zap className="size-3.5 text-amber-500" /> Buat Sprint
                                     </Button>
@@ -947,96 +1029,140 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
                     </div>
 
-                    {/* Progress & Overview Ribbon (Financial for Admin, Task Scoped for Members) */}
-                    <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Progress Keseluruhan</div>
+                    {/* Progress & Telemetry Bento Ribbon */}
+                    <div className="relative z-10 mt-6 pt-5 border-t border-slate-200/75 dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2.5`}>
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Progress Keseluruhan</div>
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('reports')}
-                                    className="text-[10.5px] font-bold text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 hover:underline flex items-center gap-0.5 cursor-pointer"
+                                    className="text-[11px] font-bold text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
                                 >
                                     Rincian <ArrowUpRight className="size-3" />
                                 </button>
                             </div>
-                            <div className="mt-1 flex items-baseline gap-2">
-                                <span className="text-2xl font-bold text-slate-900 dark:text-white">
-                                    {project.progress_percentage}%
-                                </span>
-                                <span className="text-xs text-slate-500">
-                                    ({doneTasksCount}/{totalTasksCount} Tugas)
-                                </span>
-                            </div>
-                            <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-1.5">
-                                <div
-                                    className="h-full bg-violet-600 rounded-full transition-all duration-500"
-                                    style={{ width: `${project.progress_percentage}%` }}
-                                />
+                            <div>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                                        {project.progress_percentage}%
+                                    </span>
+                                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                                        ({doneTasksCount}/{totalTasksCount} Tugas)
+                                    </span>
+                                </div>
+                                <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mt-2">
+                                    <div
+                                        className="h-full bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500 rounded-full transition-all duration-500"
+                                        style={{ width: `${project.progress_percentage}%` }}
+                                    />
+                                </div>
                             </div>
                         </div>
 
                         {is_admin ? (
                             <>
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Anggaran</div>
-                                    <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                                        {formatCurrency(project.budget)}
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Anggaran</span>
+                                        <span className="size-6 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
+                                            <Coins className="size-3.5" />
+                                        </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        Pemasukan: {formatCurrency(project.total_income)}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Realisasi Pengeluaran</div>
-                                    <div className="text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">
-                                        {formatCurrency(project.total_expense)}
-                                    </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        Burn Rate: {project.budget_burn_rate}%
+                                    <div>
+                                        <div className="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                                            {formatCurrency(project.budget)}
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Pemasukan: {formatCurrency(project.total_income)}
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sisa Anggaran Proyek</div>
-                                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                                        {formatCurrency(project.remaining_budget)}
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Realisasi Pengeluaran</span>
+                                        <span className="size-6 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
+                                            <TrendingUp className="size-3.5" />
+                                        </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        {project.tasks?.length ?? 0} Tugas • {project.sprints?.length ?? 0} Sprint
+                                    <div>
+                                        <div className="text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">
+                                            {formatCurrency(project.total_expense)}
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Burn Rate: {project.budget_burn_rate}%
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sisa Anggaran Proyek</span>
+                                        <span className="size-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                                            <CheckCircle2 className="size-3.5" />
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <div className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                            {formatCurrency(project.remaining_budget)}
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            {project.tasks?.length ?? 0} Tugas • {project.sprints?.length ?? 0} Sprint
+                                        </div>
                                     </div>
                                 </div>
                             </>
                         ) : (
                             <>
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Tugas Proyek</div>
-                                    <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                                        {project.tasks?.length ?? 0} <span className="text-xs font-normal text-slate-500">Tiket</span>
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Tugas Proyek</span>
+                                        <span className="size-6 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center shrink-0">
+                                            <ListTodo className="size-3.5" />
+                                        </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        {project.sprints?.length ?? 0} Siklus Sprint Aktif
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tugas Terselesaikan</div>
-                                    <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                                        {project.tasks?.filter((t: any) => t.status === 'done').length ?? 0} <span className="text-xs font-normal text-slate-500">Selesai</span>
-                                    </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        {project.tasks?.filter((t: any) => t.status === 'in_progress').length ?? 0} Dalam Pengerjaan
+                                    <div>
+                                        <div className="text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                                            {project.tasks?.length ?? 0} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tiket</span>
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            {project.sprints?.length ?? 0} Siklus Sprint Aktif
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div>
-                                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jobdesk Ditugaskan ke Anda</div>
-                                    <div className="text-xl font-bold text-violet-600 dark:text-violet-400 mt-1">
-                                        {project.tasks?.filter((t: any) => t.assigned_to === current_user_id).length ?? 0} <span className="text-xs font-normal text-slate-500">Tugas Anda</span>
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tugas Terselesaikan</span>
+                                        <span className="size-6 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+                                            <CheckCircle2 className="size-3.5" />
+                                        </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-                                        {project.tasks?.filter((t: any) => t.assigned_to === current_user_id && t.status === 'done').length ?? 0} Tugas Anda Selesai
+                                    <div>
+                                        <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                                            {project.tasks?.filter((t: any) => t.status === 'done').length ?? 0} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Selesai</span>
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            {project.tasks?.filter((t: any) => t.status === 'in_progress').length ?? 0} Dalam Pengerjaan
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className={`${WORKSPACE_SUBCARD_CLASS} p-3.5 sm:p-4 flex flex-col justify-between gap-2`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Jobdesk Ditugaskan ke Anda</span>
+                                        <span className="size-6 rounded-lg bg-violet-500/10 text-violet-500 flex items-center justify-center shrink-0">
+                                            <FolderKanban className="size-3.5" />
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-extrabold text-violet-600 dark:text-violet-400 tabular-nums">
+                                            {project.tasks?.filter((t: any) => t.assigned_to === current_user_id).length ?? 0} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tugas Anda</span>
+                                        </div>
+                                        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                            {project.tasks?.filter((t: any) => t.assigned_to === current_user_id && t.status === 'done').length ?? 0} Tugas Anda Selesai
+                                        </div>
                                     </div>
                                 </div>
                             </>
@@ -1045,14 +1171,19 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 </div>
 
                 {/* 2. Workspace Navigation Dock (Hanya Bilah Tombol Ini Yang Mengizinkan Scroll Horisontal Mulus) */}
-                <div className="relative w-full min-w-0 max-w-full rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-1.5 sm:p-2 backdrop-blur-xl shadow-xs group">
-                    {/* Left Scroll Button */}
+                <div className={`relative w-full min-w-0 max-w-full overflow-hidden rounded-2xl p-1.5 ${PMS_CARD_SURFACE_CLASS}`}>
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/35 to-transparent"
+                    />
+
+                    {/* Left Edge Fade + Scroll Button */}
                     {canScrollLeft && (
-                        <div className="absolute left-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center">
+                        <div className="pointer-events-none absolute inset-y-0 left-0 z-20 flex items-center pl-1.5 pr-6 bg-gradient-to-r from-white via-white/95 to-transparent dark:from-slate-900 dark:via-slate-900/95 dark:to-transparent">
                             <button
                                 type="button"
                                 onClick={() => scrollTabs('left')}
-                                className="size-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                className="pointer-events-auto size-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-white/10 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-700 hover:scale-105 active:scale-95 transition-all cursor-pointer"
                                 aria-label="Scroll menu ke kiri"
                             >
                                 <ChevronLeft className="size-4" />
@@ -1064,7 +1195,9 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                     <div
                         ref={tabsTrackRef}
                         onScroll={checkTabScroll}
-                        className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 px-1.5 scroll-smooth touch-pan-x scrollbar-none"
+                        className={`flex flex-nowrap items-center gap-1 sm:gap-1.5 overflow-x-auto py-0.5 px-1 scroll-smooth touch-pan-x scrollbar-none ${
+                            canScrollLeft ? 'pl-10' : ''
+                        } ${canScrollRight ? 'pr-10' : ''}`}
                     >
                         {[
                             { id: 'blueprint', label: 'Cetak Biru Teknis', icon: FileText, count: null },
@@ -1083,25 +1216,32 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 <button
                                     key={tab.id}
                                     type="button"
-                                    onClick={() => setActiveTab(tab.id as any)}
-                                    className={`group flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer select-none active:scale-[0.98] ${
+                                    onClick={(e) => {
+                                        setActiveTab(tab.id as any);
+                                        e.currentTarget.scrollIntoView({
+                                            behavior: 'smooth',
+                                            inline: 'nearest',
+                                            block: 'nearest',
+                                        });
+                                    }}
+                                    className={`group flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11.5px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer select-none active:scale-[0.98] ${
                                         isActive
-                                            ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25 ring-1 ring-violet-400/40'
-                                            : 'text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-slate-800/90 border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60'
+                                            ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 text-white shadow-md shadow-violet-500/25 ring-1 ring-violet-400/40'
+                                            : 'text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-white hover:bg-slate-100/90 dark:hover:bg-white/[0.06] border border-transparent hover:border-slate-200/80 dark:hover:border-white/10'
                                     }`}
                                 >
-                                    <Icon className={`size-3.5 transition-colors ${
+                                    <Icon className={`size-3.5 transition-colors shrink-0 ${
                                         isActive
                                             ? 'text-white'
-                                            : 'text-slate-500 dark:text-slate-400 group-hover:text-violet-600 dark:group-hover:text-violet-300'
+                                            : 'text-slate-400 dark:text-slate-400 group-hover:text-violet-600 dark:group-hover:text-violet-300'
                                     }`} />
                                     <span>{tab.label}</span>
                                     {tab.count !== null && (
                                         <span
-                                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full transition-colors ${
+                                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full tabular-nums transition-colors ${
                                                 isActive
                                                     ? 'bg-white/25 text-white font-bold'
-                                                    : 'bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700'
+                                                    : 'bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/90 dark:border-white/10'
                                             }`}
                                         >
                                             {tab.count}
@@ -1112,13 +1252,13 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         })}
                     </div>
 
-                    {/* Right Scroll Button */}
+                    {/* Right Edge Fade + Scroll Button */}
                     {canScrollRight && (
-                        <div className="absolute right-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center">
+                        <div className="pointer-events-none absolute inset-y-0 right-0 z-20 flex items-center pr-1.5 pl-6 bg-gradient-to-l from-white via-white/95 to-transparent dark:from-slate-900 dark:via-slate-900/95 dark:to-transparent">
                             <button
                                 type="button"
                                 onClick={() => scrollTabs('right')}
-                                className="size-8 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                                className="pointer-events-auto size-8 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-white/10 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-50 dark:hover:bg-slate-700 hover:scale-105 active:scale-95 transition-all cursor-pointer"
                                 aria-label="Scroll menu ke kanan"
                             >
                                 <ChevronRight className="size-4" />
@@ -1135,23 +1275,32 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         {!isEditingBlueprint ? (
                             /* 1. Executive Word Document Sheets (View Mode — Full Width) */
                             <div className="space-y-6">
-                                <div className="p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 backdrop-blur-xl shadow-xs space-y-3.5">
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <div>
-                                            <h3 className="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                                                <FileText className="size-5 text-violet-500 shrink-0" />
-                                                Dokumen Cetak Biru & Spesifikasi Teknis
-                                            </h3>
-                                            <p className="text-xs text-slate-500 mt-0.5">
-                                                Visualisasi lembar dokumen resmi proyek dalam format Microsoft Word standar enterprise.
-                                            </p>
+                                <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 space-y-4`}>
+                                    <CardTopHairline tone="violet" />
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none -top-16 -right-12 absolute size-44 rounded-full bg-violet-600/10 dark:bg-violet-600/15 blur-3xl"
+                                    />
+                                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                                        <div className="flex items-start sm:items-center gap-3">
+                                            <span className="size-10 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                                                <FileText className="size-5" />
+                                            </span>
+                                            <div>
+                                                <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
+                                                    Dokumen Cetak Biru &amp; Spesifikasi Teknis
+                                                </h3>
+                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                                    Visualisasi lembar dokumen resmi proyek dalam format Microsoft Word standar enterprise.
+                                                </p>
+                                            </div>
                                         </div>
                                         {is_admin && (
                                             <Button
                                                 type="button"
                                                 onClick={() => setIsEditingBlueprint(true)}
                                                 size="sm"
-                                                className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs gap-1.5 shadow-sm font-semibold shrink-0 cursor-pointer"
+                                                className="rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs gap-1.5 h-9 px-4 shadow-md shadow-violet-500/20 font-bold shrink-0 cursor-pointer transition-all"
                                             >
                                                 <PenLine className="size-3.5" /> Ubah / Edit Cetak Biru
                                             </Button>
@@ -1159,7 +1308,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     </div>
 
                                     {/* Compact Quick Links & Resources Pill Strip */}
-                                    <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap items-center gap-2 text-xs">
+                                    <div className="relative z-10 pt-3.5 border-t border-slate-200/70 dark:border-white/[0.08] flex flex-wrap items-center gap-2 text-xs">
                                         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
                                             <Sparkles className="size-3.5 text-amber-500 shrink-0" />
                                             Tautan Cepat:
@@ -1189,7 +1338,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     href={url}
                                                     target="_blank"
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 hover:bg-violet-50 dark:bg-slate-800/80 dark:hover:bg-violet-500/15 border border-slate-200 dark:border-slate-700 hover:border-violet-500/40 text-slate-700 dark:text-slate-200 font-semibold transition-all"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/85 hover:bg-violet-50 dark:bg-white/[0.05] dark:hover:bg-violet-500/15 border border-slate-200/90 dark:border-white/10 hover:border-violet-500/40 text-slate-700 dark:text-slate-200 font-semibold transition-all"
                                                 >
                                                     <Icon className={`size-3.5 ${iconColor} shrink-0`} />
                                                     <span>{label}</span>
@@ -1200,7 +1349,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     key={key}
                                                     type="button"
                                                     onClick={() => setIsEditingBlueprint(true)}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 hover:bg-slate-100 dark:bg-slate-950/60 dark:hover:bg-slate-800/70 border border-dashed border-slate-200 dark:border-slate-800 hover:border-violet-400/50 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors cursor-pointer"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50/80 hover:bg-slate-100 dark:bg-slate-950/55 dark:hover:bg-slate-800/70 border border-dashed border-slate-200 dark:border-white/10 hover:border-violet-400/50 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition-colors cursor-pointer"
                                                     title="Klik untuk mengisi URL di Cetak Biru"
                                                 >
                                                     <Icon className="size-3.5 shrink-0 opacity-70" />
@@ -1209,7 +1358,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             ) : (
                                                 <span
                                                     key={key}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 dark:bg-slate-950/60 border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50/80 dark:bg-slate-950/55 border border-dashed border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500"
                                                 >
                                                     <Icon className="size-3.5 shrink-0 opacity-70" />
                                                     <span>{emptyLabel}</span>
@@ -1256,17 +1405,18 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                             </div>
                         ) : (
                             /* 2. Full Word Rich Editor Form (Edit Mode — Full Width) */
-                            <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-sm">
+                            <Card className={WORKSPACE_CARD_CLASS}>
+                                <CardTopHairline tone="violet" />
                                 <CardContent className="p-6">
                                     <form onSubmit={handleSaveDetail} className="space-y-5">
-                                        <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                                        <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/70 dark:border-white/[0.08]">
                                             <div className="flex items-center gap-2">
                                                 <Button
                                                     type="button"
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={() => setIsEditingBlueprint(false)}
-                                                    className="rounded-xl text-xs gap-1.5 text-slate-600 dark:text-slate-400"
+                                                    className="rounded-xl text-xs gap-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer"
                                                 >
                                                     <ArrowLeft className="size-3.5" /> Kembali ke Tampilan Dokumen
                                                 </Button>
@@ -1275,13 +1425,13 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                 type="submit"
                                                 disabled={detailForm.processing}
                                                 size="sm"
-                                                className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold h-8 px-4 shadow-sm"
+                                                className="rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-bold h-9 px-4 shadow-md shadow-violet-500/20 cursor-pointer"
                                             >
                                                 {detailForm.processing ? 'Menyimpan...' : 'Simpan Cetak Biru'}
                                             </Button>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800/80">
+                                        <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 p-4 ${WORKSPACE_SUBCARD_CLASS}`}>
                                             <div className="space-y-1.5">
                                                 <Label className="text-xs font-semibold flex items-center gap-1.5">
                                                     <GitBranch className="size-3.5 text-violet-500" /> Repositori URL (GitHub/GitLab)
@@ -1366,14 +1516,15 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 {activeTab === 'reports' && (
                     <div className="space-y-6 min-w-0 max-w-full">
                         {/* Header & Export Actions */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-xs">
-                            <div className="flex items-center gap-3">
-                                <span className="p-2.5 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 shrink-0">
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="violet" />
+                            <div className="relative z-10 flex items-center gap-3.5">
+                                <span className="size-10 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20 flex items-center justify-center shrink-0">
                                     <BarChart3 className="size-5" />
                                 </span>
                                 <div>
-                                    <h3 className="font-black text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                                        Laporan Rinci Persentase & Status Pengembangan
+                                    <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white tracking-tight">
+                                        Laporan Rinci Persentase &amp; Status Pengembangan
                                     </h3>
                                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                                         Rincian progres bagian per bagian: siklus sprint, tahapan workflow, deliverables checklist, dan kontribusi tim
@@ -1381,13 +1532,13 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="relative z-10 flex items-center gap-2 shrink-0">
                                 <Button
                                     type="button"
                                     variant="outline"
                                     size="sm"
                                     onClick={handleCopyReportSummary}
-                                    className="rounded-xl border-slate-200 dark:border-slate-800 gap-1.5 h-9 text-xs font-bold cursor-pointer hover:border-violet-500/40"
+                                    className="rounded-xl border-slate-200/90 dark:border-white/10 bg-white/80 dark:bg-slate-950/70 gap-1.5 h-9 text-xs font-bold cursor-pointer hover:border-violet-500/40"
                                 >
                                     {copiedReport ? <Check className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5 text-violet-600 dark:text-violet-400" />}
                                     <span>{copiedReport ? 'Tersalin' : 'Salin Format WA/Klien'}</span>
@@ -1398,7 +1549,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     variant="outline"
                                     size="sm"
                                     onClick={handlePrintReport}
-                                    className="rounded-xl border-slate-200 dark:border-slate-800 gap-1.5 h-9 text-xs font-bold cursor-pointer hover:border-violet-500/40"
+                                    className="rounded-xl border-slate-200/90 dark:border-white/10 bg-white/80 dark:bg-slate-950/70 gap-1.5 h-9 text-xs font-bold cursor-pointer hover:border-violet-500/40"
                                 >
                                     <Printer className="size-3.5 text-slate-600 dark:text-slate-300" />
                                     <span className="hidden sm:inline">Cetak / PDF</span>
@@ -1409,92 +1560,116 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         {/* 1. Executive Metric Summary Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {/* Progress Card */}
-                            <div className="p-5 rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-500/5 via-transparent to-indigo-500/5 dark:bg-slate-900/80 shadow-xs relative overflow-hidden">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">Total Progres</span>
-                                    <TrendingUp className="size-4 text-violet-500" />
-                                </div>
-                                <div className="mt-2 flex items-baseline gap-2">
-                                    <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                                        {project.progress_percentage}%
+                            <div className={`${WORKSPACE_CARD_CLASS} p-5 flex flex-col justify-between gap-3 border-violet-500/25 dark:border-violet-500/25`}>
+                                <CardTopHairline tone="violet" />
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none -top-12 -right-12 absolute size-36 rounded-full bg-violet-600/15 blur-2xl"
+                                />
+                                <div className="relative z-10 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300">Total Progres</span>
+                                    <span className="size-7 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20 flex items-center justify-center shrink-0">
+                                        <TrendingUp className="size-3.5" />
                                     </span>
-                                    <Badge variant="outline" className="border-violet-500/30 text-violet-600 dark:text-violet-400 text-[10px] font-bold">
-                                        {project.status === 'completed' ? 'Selesai Penuh' : (project.progress_percentage >= 50 ? 'On Track' : 'In Progress')}
-                                    </Badge>
                                 </div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-                                    {doneTasksCount} dari {totalTasksCount} tugas tereksekusi tuntas
-                                </p>
-                                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
-                                    <div className="h-full bg-violet-600 rounded-full transition-all duration-700" style={{ width: `${project.progress_percentage}%` }} />
+                                <div className="relative z-10">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight tabular-nums">
+                                            {project.progress_percentage}%
+                                        </span>
+                                        <Badge variant="outline" className="border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-300 text-[10px] font-bold">
+                                            {project.status === 'completed' ? 'Selesai Penuh' : (project.progress_percentage >= 50 ? 'On Track' : 'In Progress')}
+                                        </Badge>
+                                    </div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                        {doneTasksCount} dari {totalTasksCount} tugas tereksekusi tuntas
+                                    </p>
+                                    <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
+                                        <div className="h-full bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500 rounded-full transition-all duration-700" style={{ width: `${project.progress_percentage}%` }} />
+                                    </div>
                                 </div>
                             </div>
 
                             {/* Sprints Health */}
-                            <div className="p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 shadow-xs">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Siklus Sprint</span>
-                                    <Zap className="size-4 text-amber-500" />
-                                </div>
-                                <div className="mt-2 flex items-baseline gap-2">
-                                    <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                                        {project.sprints?.length ?? 0}
+                            <div className={`${WORKSPACE_CARD_CLASS} p-5 flex flex-col justify-between gap-3`}>
+                                <CardTopHairline tone="amber" />
+                                <div className="relative z-10 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Siklus Sprint</span>
+                                    <span className="size-7 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0">
+                                        <Zap className="size-3.5" />
                                     </span>
-                                    <span className="text-xs text-slate-500">Siklus</span>
                                 </div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-                                    {project.sprints?.filter((s) => s.status === 'completed').length ?? 0} Selesai • {project.sprints?.filter((s) => s.status === 'active').length ?? 0} Aktif
-                                </p>
-                                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
-                                    <div
-                                        className="h-full bg-amber-500 rounded-full"
-                                        style={{
-                                            width: `${(project.sprints?.length ?? 0) > 0 ? Math.round(((project.sprints?.filter((s) => s.status === 'completed').length ?? 0) / (project.sprints?.length ?? 1)) * 100) : 0}%`,
-                                        }}
-                                    />
+                                <div className="relative z-10">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight tabular-nums">
+                                            {project.sprints?.length ?? 0}
+                                        </span>
+                                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Siklus</span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                        {project.sprints?.filter((s) => s.status === 'completed').length ?? 0} Selesai • {project.sprints?.filter((s) => s.status === 'active').length ?? 0} Aktif
+                                    </p>
+                                    <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
+                                        <div
+                                            className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full transition-all duration-700"
+                                            style={{
+                                                width: `${(project.sprints?.length ?? 0) > 0 ? Math.round(((project.sprints?.filter((s) => s.status === 'completed').length ?? 0) / (project.sprints?.length ?? 1)) * 100) : 0}%`,
+                                            }}
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
                             {/* Subtask Delivery */}
-                            <div className="p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 shadow-xs">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Checklist Subtask</span>
-                                    <CheckSquare className="size-4 text-emerald-500" />
-                                </div>
-                                <div className="mt-2 flex items-baseline gap-2">
-                                    <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-                                        {subtaskRatio}%
+                            <div className={`${WORKSPACE_CARD_CLASS} p-5 flex flex-col justify-between gap-3`}>
+                                <CardTopHairline tone="emerald" />
+                                <div className="relative z-10 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Checklist Subtask</span>
+                                    <span className="size-7 rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                                        <CheckSquare className="size-3.5" />
                                     </span>
-                                    <span className="text-xs text-slate-500">Ketercapaian</span>
                                 </div>
-                                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
-                                    {doneSubtasksCount} dari {totalSubtasksCount} item micro-deliverables dicentang
-                                </p>
-                                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
-                                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${subtaskRatio}%` }} />
+                                <div className="relative z-10">
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight tabular-nums">
+                                            {subtaskRatio}%
+                                        </span>
+                                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Ketercapaian</span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                        {doneSubtasksCount} dari {totalSubtasksCount} item micro-deliverables dicentang
+                                    </p>
+                                    <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden mt-3">
+                                        <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-700" style={{ width: `${subtaskRatio}%` }} />
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* 2. Visual Segmented Progress Bar (Tahapan Workflow) */}
-                        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                <div>
-                                    <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
-                                        <PieChart className="size-4 text-violet-500" />
-                                        Rincian Distribusi Status & Tahapan Pekerjaan
-                                    </h4>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Proporsi tiket tugas di setiap stage kanban workflow
-                                    </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 space-y-4`}>
+                            <CardTopHairline tone="indigo" />
+                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div className="flex items-center gap-3">
+                                    <span className="size-8 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20 flex items-center justify-center shrink-0">
+                                        <PieChart className="size-4" />
+                                    </span>
+                                    <div>
+                                        <h4 className="font-[family-name:var(--font-brand)] font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                                            Rincian Distribusi Status &amp; Tahapan Pekerjaan
+                                        </h4>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Proporsi tiket tugas di setiap stage kanban workflow
+                                        </p>
+                                    </div>
                                 </div>
-                                <span className="text-xs font-mono font-bold text-slate-400">
+                                <span className="rounded-full border border-slate-200/80 dark:border-white/[0.08] bg-slate-100/75 dark:bg-white/[0.04] px-3 py-1 text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300 tabular-nums w-fit">
                                     Total {totalTasksCount} Tiket Tugas
                                 </span>
                             </div>
 
                             {/* Segmented Multi-Color Progress Bar */}
-                            <div className="h-4 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden flex shadow-inner">
+                            <div className="relative z-10 h-3.5 w-full bg-slate-100 dark:bg-slate-800/90 rounded-full overflow-hidden flex shadow-inner">
                                 {doneRatio > 0 && (
                                     <div
                                         title={`Selesai (Done): ${doneTasksCount} tiket (${doneRatio}%)`}
@@ -1526,70 +1701,74 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                             </div>
 
                             {/* Status Pills Grid */}
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-                                    <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                            <div className="relative z-10 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                                <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+                                    <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-300">
                                         <span className="flex items-center gap-1.5">
                                             <span className="size-2 rounded-full bg-emerald-500" /> Selesai (Done)
                                         </span>
-                                        <span>{doneRatio}%</span>
+                                        <span className="tabular-nums">{doneRatio}%</span>
                                     </div>
-                                    <div className="text-lg font-black text-emerald-800 dark:text-emerald-300 mt-1">
-                                        {doneTasksCount} <span className="text-xs font-normal text-slate-500">Tugas</span>
+                                    <div className="text-xl font-black text-emerald-700 dark:text-emerald-300 mt-1.5 tabular-nums">
+                                        {doneTasksCount} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tugas</span>
                                     </div>
                                 </div>
 
-                                <div className="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20">
-                                    <div className="flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-400">
+                                <div className="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/20">
+                                    <div className="flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-300">
                                         <span className="flex items-center gap-1.5">
                                             <span className="size-2 rounded-full bg-purple-500" /> Review / QA
                                         </span>
-                                        <span>{reviewRatio}%</span>
+                                        <span className="tabular-nums">{reviewRatio}%</span>
                                     </div>
-                                    <div className="text-lg font-black text-purple-800 dark:text-purple-300 mt-1">
-                                        {reviewTasksCount} <span className="text-xs font-normal text-slate-500">Tugas</span>
+                                    <div className="text-xl font-black text-purple-700 dark:text-purple-300 mt-1.5 tabular-nums">
+                                        {reviewTasksCount} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tugas</span>
                                     </div>
                                 </div>
 
-                                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
-                                    <div className="flex items-center justify-between text-xs font-bold text-amber-700 dark:text-amber-400">
+                                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+                                    <div className="flex items-center justify-between text-xs font-bold text-amber-700 dark:text-amber-300">
                                         <span className="flex items-center gap-1.5">
                                             <span className="size-2 rounded-full bg-amber-500 animate-pulse" /> In Progress
                                         </span>
-                                        <span>{inProgressRatio}%</span>
+                                        <span className="tabular-nums">{inProgressRatio}%</span>
                                     </div>
-                                    <div className="text-lg font-black text-amber-800 dark:text-amber-300 mt-1">
-                                        {inProgressTasksCount} <span className="text-xs font-normal text-slate-500">Tugas</span>
+                                    <div className="text-xl font-black text-amber-700 dark:text-amber-300 mt-1.5 tabular-nums">
+                                        {inProgressTasksCount} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tugas</span>
                                     </div>
                                 </div>
 
-                                <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                                <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08]">
+                                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
                                         <span className="flex items-center gap-1.5">
                                             <span className="size-2 rounded-full bg-slate-400" /> Antrean (To Do)
                                         </span>
-                                        <span>{todoRatio}%</span>
+                                        <span className="tabular-nums">{todoRatio}%</span>
                                     </div>
-                                    <div className="text-lg font-black text-slate-800 dark:text-slate-200 mt-1">
-                                        {todoTasksCount} <span className="text-xs font-normal text-slate-500">Tugas</span>
+                                    <div className="text-xl font-black text-slate-800 dark:text-slate-100 mt-1.5 tabular-nums">
+                                        {todoTasksCount} <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Tugas</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
                         {/* 3. RINCIAN BAGIAN PER BAGIAN: SPRINT CYCLES BREAKDOWN */}
-                        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
-                                <div>
-                                    <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
-                                        <Zap className="size-4 text-amber-500" />
-                                        Rincian Persentase per Bagian / Siklus Sprint
-                                    </h4>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Tingkat penyelesaian dan output deliverable tiap sprint iterasi proyek
-                                    </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 space-y-4`}>
+                            <CardTopHairline tone="amber" />
+                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/[0.08] pb-3.5">
+                                <div className="flex items-center gap-3">
+                                    <span className="size-8 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0">
+                                        <Zap className="size-4" />
+                                    </span>
+                                    <div>
+                                        <h4 className="font-[family-name:var(--font-brand)] font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                                            Rincian Persentase per Bagian / Siklus Sprint
+                                        </h4>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Tingkat penyelesaian dan output deliverable tiap sprint iterasi proyek
+                                        </p>
+                                    </div>
                                 </div>
-
                             </div>
 
                             {project.sprints?.length === 0 ? (
@@ -1597,25 +1776,26 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     Belum ada siklus sprint yang dibuat. Buat sprint di tab "Sprint Cycles" untuk membagi pengerjaan ke dalam tahapan berkala.
                                 </div>
                             ) : (
-                                <div className="space-y-4">
+                                <div className="relative z-10 space-y-4">
                                     {project.sprints?.map((sprint, idx) => {
                                         const spTasks = allTasks.filter((t) => t.sprint_id === sprint.id);
                                         const spTotal = spTasks.length;
                                         const spDone = spTasks.filter((t) => t.status === 'done').length;
                                         const spProgress = spTotal > 0 ? Math.round((spDone / spTotal) * 100) : (sprint.status === 'completed' ? 100 : 0);
                                         const isDone = spProgress === 100 || sprint.status === 'completed';
+                                        const spMeta = SPRINT_STATUS_META[sprint.status] ?? SPRINT_STATUS_META.planned;
 
                                         return (
                                             <div
                                                 key={sprint.id}
-                                                className="p-4.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/40 space-y-3 transition-all hover:border-violet-500/30"
+                                                className={`${WORKSPACE_SUBCARD_CLASS} p-4 sm:p-5 space-y-3 transition-all hover:border-violet-500/35`}
                                             >
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2.5 min-w-0">
                                                         <div className={`size-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
                                                             isDone
                                                                 ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                                                                : 'bg-violet-500/15 text-violet-600 dark:text-violet-400 border border-violet-500/30'
+                                                                : 'bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30'
                                                         }`}>
                                                             #{idx + 1}
                                                         </div>
@@ -1632,25 +1812,16 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     </div>
 
                                                     <div className="flex items-center gap-3 shrink-0 text-xs">
-                                                        <div className="text-right">
+                                                        <div className="text-right tabular-nums">
                                                             <span className="font-black text-base text-slate-900 dark:text-white">
                                                                 {spProgress}%
                                                             </span>
-                                                            <span className="text-[11px] text-slate-500 block">
+                                                            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">
                                                                 {spDone} dari {spTotal} Tugas
                                                             </span>
                                                         </div>
-                                                        <Badge
-                                                            variant="outline"
-                                                            className={`capitalize text-[10px] font-bold ${
-                                                                sprint.status === 'completed'
-                                                                    ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20'
-                                                                    : sprint.status === 'active'
-                                                                      ? 'bg-amber-500/10 text-amber-600 border-amber-500/20'
-                                                                      : 'bg-slate-100 text-slate-600'
-                                                            }`}
-                                                        >
-                                                            {sprint.status}
+                                                        <Badge variant="outline" className={`text-[10px] font-bold ${spMeta.badgeClass}`}>
+                                                            {spMeta.label}
                                                         </Badge>
                                                     </div>
                                                 </div>
@@ -1659,30 +1830,30 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                 <div className="h-2 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                                     <div
                                                         className={`h-full rounded-full transition-all duration-700 ${
-                                                            isDone ? 'bg-emerald-500' : spProgress >= 50 ? 'bg-violet-600' : 'bg-amber-500'
+                                                            isDone ? 'bg-emerald-500' : spProgress >= 50 ? 'bg-gradient-to-r from-violet-500 to-indigo-500' : 'bg-amber-500'
                                                         }`}
                                                         style={{ width: `${spProgress}%` }}
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                                                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                                                     <span className="flex items-center gap-1">
                                                         <Calendar className="size-3 text-slate-400" />
                                                         {sprint.start_date ? new Date(sprint.start_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : 'Mulai'}
                                                         {' - '}
                                                         {sprint.end_date ? new Date(sprint.end_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Target'}
                                                     </span>
-                                                    <span>
+                                                    <span className="tabular-nums">
                                                         {spTasks.filter(t => t.status === 'in_progress').length} In Progress • {spTasks.filter(t => t.status === 'todo').length} To Do
                                                     </span>
                                                 </div>
 
                                                 {/* Daftar Tiket & Detail Subtask Deliverables dalam Bagian Ini */}
                                                 {spTasks.length > 0 && (
-                                                    <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2.5">
+                                                    <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] space-y-2.5">
                                                         <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between px-1">
                                                             <span>Deliverables &amp; Fitur ({spTasks.length} Tiket)</span>
-                                                            <span>{spDone}/{spTotal} Selesai</span>
+                                                            <span className="tabular-nums">{spDone}/{spTotal} Selesai</span>
                                                         </div>
 
                                                         <div className="space-y-2">
@@ -1691,45 +1862,38 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                 const tDone = subtasks.filter((s) => s.is_done).length;
                                                                 const tTotal = subtasks.length;
                                                                 const tRatio = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : (task.status === 'done' ? 100 : 0);
+                                                                const tMeta = TASK_STATUS_META[task.status as keyof typeof TASK_STATUS_META] ?? TASK_STATUS_META.todo;
 
                                                                 return (
                                                                     <div
                                                                         key={task.id}
-                                                                        className="rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-3.5 space-y-2.5 shadow-2xs"
+                                                                        className={`rounded-2xl ${PMS_INNER_LIGHT_CARD_CLASS} p-3.5 space-y-2.5`}
                                                                     >
                                                                         {/* Header Tiket Tugas */}
                                                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                                                             <div className="flex items-center gap-2 min-w-0">
-                                                                                <span className={`size-2 rounded-full shrink-0 ${
-                                                                                    task.status === 'done'
-                                                                                        ? 'bg-emerald-500'
-                                                                                        : task.status === 'in_progress'
-                                                                                        ? 'bg-amber-500 animate-pulse'
-                                                                                        : task.status === 'review'
-                                                                                        ? 'bg-purple-500'
-                                                                                        : 'bg-slate-400'
-                                                                                }`} />
+                                                                                <span className={`size-2 rounded-full shrink-0 ${tMeta.dotClass} ${task.status === 'in_progress' ? 'animate-pulse' : ''}`} />
                                                                                 <span className="font-bold text-xs text-slate-900 dark:text-white truncate">
                                                                                     {task.title}
                                                                                 </span>
                                                                                 <Badge
                                                                                     variant="outline"
-                                                                                    className="text-[9px] capitalize py-0 px-1.5 h-4 font-semibold shrink-0"
+                                                                                    className={`text-[9px] py-0 px-1.5 h-4 font-semibold shrink-0 ${tMeta.badgeClass}`}
                                                                                 >
-                                                                                    {task.status.replace('_', ' ')}
+                                                                                    {tMeta.label}
                                                                                 </Badge>
                                                                             </div>
 
                                                                             <div className="flex items-center gap-2 shrink-0">
                                                                                 {tTotal > 0 ? (
-                                                                                    <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300">
+                                                                                    <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">
                                                                                         {tDone}/{tTotal} Subtask ({tRatio}%)
                                                                                     </span>
                                                                                 ) : (
                                                                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                                                                                         task.status === 'done'
                                                                                             ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20'
-                                                                                            : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800'
+                                                                                            : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-white/[0.06] border border-slate-200/80 dark:border-white/[0.08]'
                                                                                     }`}>
                                                                                         {task.status === 'done' ? 'Tuntas' : 'Dalam Proses'}
                                                                                     </span>
@@ -1739,11 +1903,11 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                                                                         {/* Detail Subtasks: Bersih, Jelas, Tanpa Coretan (No line-through) */}
                                                                         {tTotal > 0 && (
-                                                                            <div className="pl-2 sm:pl-3 space-y-1.5 pt-1 border-l-2 border-slate-200 dark:border-slate-800 ml-1">
+                                                                            <div className="pl-2 sm:pl-3 space-y-1.5 pt-1 border-l-2 border-slate-200 dark:border-white/10 ml-1">
                                                                                 {subtasks.map((st) => (
                                                                                     <div
                                                                                         key={st.id}
-                                                                                        className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-950/50 text-xs border border-slate-100 dark:border-slate-800/60"
+                                                                                        className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-slate-50/85 dark:bg-slate-950/55 text-xs border border-slate-200/70 dark:border-white/[0.06]"
                                                                                     >
                                                                                         <div className="flex items-center gap-2.5 min-w-0">
                                                                                             {st.is_done ? (
@@ -1765,7 +1929,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                                                                                             st.is_done
                                                                                                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                                                                                                : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'
+                                                                                                : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.08]'
                                                                                         }`}>
                                                                                             {st.is_done ? 'Selesai' : 'Pending'}
                                                                                         </span>
@@ -1793,22 +1957,22 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         const unProgress = unTotal > 0 ? Math.round((unDone / unTotal) * 100) : 0;
 
                                         return (
-                                            <div className="p-4.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/40 space-y-3">
+                                            <div className={`${WORKSPACE_SUBCARD_CLASS} p-4 sm:p-5 space-y-3`}>
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                                     <div className="flex items-center gap-2.5 min-w-0">
-                                                        <div className="size-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30">
+                                                        <div className="size-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 bg-slate-500/15 text-slate-600 dark:text-slate-300 border border-slate-500/25">
                                                             <FolderKanban className="size-4" />
                                                         </div>
                                                         <div>
                                                             <div className="font-bold text-sm text-slate-900 dark:text-white">
                                                                 Tugas &amp; Deliverables Tambahan (Di Luar Sprint)
                                                             </div>
-                                                            <p className="text-xs text-slate-500">Tiket dan checklist yang dikerjakan di luar siklus sprint terjadwal</p>
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">Tiket dan checklist yang dikerjakan di luar siklus sprint terjadwal</p>
                                                         </div>
                                                     </div>
-                                                    <div className="text-right">
+                                                    <div className="text-right tabular-nums">
                                                         <span className="font-black text-base text-slate-900 dark:text-white">{unProgress}%</span>
-                                                        <span className="text-[11px] text-slate-500 block">{unDone} dari {unTotal} Tugas</span>
+                                                        <span className="text-[11px] text-slate-500 dark:text-slate-400 block">{unDone} dari {unTotal} Tugas</span>
                                                     </div>
                                                 </div>
 
@@ -1816,26 +1980,27 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     <div className="h-full bg-slate-500 rounded-full" style={{ width: `${unProgress}%` }} />
                                                 </div>
 
-                                                <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2">
+                                                <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] space-y-2">
                                                     {unassignedTasks.map((task) => {
                                                         const subtasks = task.subtasks || [];
                                                         const tDone = subtasks.filter((s) => s.is_done).length;
                                                         const tTotal = subtasks.length;
                                                         const tRatio = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : (task.status === 'done' ? 100 : 0);
+                                                        const tMeta = TASK_STATUS_META[task.status as keyof typeof TASK_STATUS_META] ?? TASK_STATUS_META.todo;
 
                                                         return (
-                                                            <div key={task.id} className="rounded-xl border border-slate-200/70 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-3.5 space-y-2.5 shadow-2xs">
+                                                            <div key={task.id} className={`rounded-2xl ${PMS_INNER_LIGHT_CARD_CLASS} p-3.5 space-y-2.5`}>
                                                                 <div className="flex items-center justify-between gap-2">
                                                                     <div className="flex items-center gap-2 min-w-0">
                                                                         <span className="font-bold text-xs text-slate-900 dark:text-white truncate">{task.title}</span>
-                                                                        <Badge variant="outline" className="text-[9px] capitalize py-0 px-1.5 h-4 font-semibold">{task.status.replace('_', ' ')}</Badge>
+                                                                        <Badge variant="outline" className={`text-[9px] py-0 px-1.5 h-4 font-semibold ${tMeta.badgeClass}`}>{tMeta.label}</Badge>
                                                                     </div>
-                                                                    {tTotal > 0 && <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300">{tDone}/{tTotal} Subtask ({tRatio}%)</span>}
+                                                                    {tTotal > 0 && <span className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300 tabular-nums">{tDone}/{tTotal} Subtask ({tRatio}%)</span>}
                                                                 </div>
                                                                 {tTotal > 0 && (
-                                                                    <div className="pl-2 sm:pl-3 space-y-1.5 pt-1 border-l-2 border-slate-200 dark:border-slate-800 ml-1">
+                                                                    <div className="pl-2 sm:pl-3 space-y-1.5 pt-1 border-l-2 border-slate-200 dark:border-white/10 ml-1">
                                                                         {subtasks.map((st) => (
-                                                                            <div key={st.id} className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-lg bg-slate-50/80 dark:bg-slate-950/50 text-xs border border-slate-100 dark:border-slate-800/60">
+                                                                            <div key={st.id} className="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-slate-50/85 dark:bg-slate-950/55 text-xs border border-slate-200/70 dark:border-white/[0.06]">
                                                                                 <div className="flex items-center gap-2.5 min-w-0">
                                                                                     {st.is_done ? (
                                                                                         <div className="size-4.5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-2xs">
@@ -1846,7 +2011,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                                     )}
                                                                                     <span className="font-semibold text-xs text-slate-900 dark:text-slate-100 truncate">{st.title}</span>
                                                                                 </div>
-                                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.is_done ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700'}`}>
+                                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${st.is_done ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-slate-100 dark:bg-white/[0.06] text-slate-500 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.08]'}`}>
                                                                                     {st.is_done ? 'Selesai' : 'Pending'}
                                                                                 </span>
                                                                             </div>
@@ -1865,16 +2030,21 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
 
                         {/* 4. KONTRIBUSI & BEBAN KERJA ANGGOTA TIM */}
-                        <div className="p-6 rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-3">
-                                <div>
-                                    <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
-                                        <Users className="size-4 text-indigo-500" />
-                                        Persentase Penyelesaian per Anggota Tim
-                                    </h4>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Tingkat kontribusi dan penyelesaian jobdesk masing-masing person-in-charge (PIC)
-                                    </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 space-y-4`}>
+                            <CardTopHairline tone="indigo" />
+                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/[0.08] pb-3.5">
+                                <div className="flex items-center gap-3">
+                                    <span className="size-8 rounded-xl bg-indigo-500/10 text-indigo-500 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                                        <Users className="size-4" />
+                                    </span>
+                                    <div>
+                                        <h4 className="font-[family-name:var(--font-brand)] font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                                            Persentase Penyelesaian per Anggota Tim
+                                        </h4>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Tingkat kontribusi dan penyelesaian jobdesk masing-masing person-in-charge (PIC)
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
 
@@ -1883,7 +2053,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     Belum ada anggota tim yang ditugaskan secara spesifik ke proyek ini.
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3.5">
                                     {project.members?.map((m) => {
                                         const mTasks = allTasks.filter((t) => t.assigned_to === m.user_id);
                                         const mTotal = mTasks.length;
@@ -1894,41 +2064,43 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         return (
                                             <div
                                                 key={m.id}
-                                                className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 flex flex-col justify-between space-y-3"
+                                                className={`${WORKSPACE_SUBCARD_CLASS} p-4 flex flex-col justify-between space-y-3 hover:border-violet-500/35 transition-colors`}
                                             >
                                                 <div className="flex items-center gap-3">
-                                                    <div className="size-10 rounded-full ring-2 ring-violet-500/30 overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800">
-                                                        <img
-                                                            src={avatarUrl}
-                                                            alt={m.user?.name || 'Avatar'}
-                                                            className="size-full object-cover"
-                                                            onError={(e) => {
-                                                                (e.currentTarget as HTMLImageElement).src = '/images/me.webp';
-                                                            }}
-                                                        />
+                                                    <div className="p-[2px] rounded-full bg-gradient-to-tr from-violet-600 via-indigo-500 to-cyan-400 shrink-0">
+                                                        <div className="size-10 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-900">
+                                                            <img
+                                                                src={avatarUrl}
+                                                                alt={m.user?.name || 'Avatar'}
+                                                                className="size-full object-cover"
+                                                                onError={(e) => {
+                                                                    (e.currentTarget as HTMLImageElement).src = '/images/me.webp';
+                                                                }}
+                                                            />
+                                                        </div>
                                                     </div>
                                                     <div className="min-w-0 flex-1">
                                                         <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
                                                             {m.user?.name || 'Anggota Tim'}
                                                         </div>
-                                                        <div className="text-[11px] text-violet-600 dark:text-violet-400 font-semibold truncate">
+                                                        <div className="text-[11px] text-violet-600 dark:text-violet-300 font-semibold truncate">
                                                             {m.role_in_project}
                                                         </div>
                                                     </div>
-                                                    <div className="text-right">
+                                                    <div className="text-right tabular-nums">
                                                         <span className="font-black text-sm text-slate-900 dark:text-white">
                                                             {mProgress}%
                                                         </span>
-                                                        <span className="text-[10px] text-slate-400 block">
+                                                        <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
                                                             {mDone}/{mTotal} Tiket
                                                         </span>
                                                     </div>
                                                 </div>
 
                                                 <div className="space-y-1">
-                                                    <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                                    <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                                         <div
-                                                            className="h-full bg-indigo-500 rounded-full transition-all duration-500"
+                                                            className="h-full bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500 rounded-full transition-all duration-500"
                                                             style={{ width: `${mProgress}%` }}
                                                         />
                                                     </div>
@@ -1946,22 +2118,27 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 {activeTab === 'sprints' && (
                     <div className="space-y-6 min-w-0 max-w-full">
                         {/* Header & Quick Stats */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs">
-                            <div className="space-y-1">
-                                <h3 className="font-extrabold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                                    <Zap className="size-5 text-amber-500 fill-amber-500/20" />
-                                    Siklus Sprint Proyek
-                                </h3>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Bagi pengembangan fitur ke dalam iterasi 1-2 mingguan yang terukur, terkontrol, dan fokus pada target deliverable.
-                                </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="amber" />
+                            <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+                                <span className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                                    <Zap className="size-5 fill-amber-500/20" />
+                                </span>
+                                <div className="space-y-0.5">
+                                    <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                        Siklus Sprint Proyek
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Bagi pengembangan fitur ke dalam iterasi 1-2 mingguan yang terukur, terkontrol, dan fokus pada target deliverable.
+                                    </p>
+                                </div>
                             </div>
 
                             {is_admin && (
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="relative z-10 flex items-center gap-2 shrink-0">
                                     <Button
                                         onClick={() => setIsSprintModalOpen(true)}
-                                        className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white gap-2 h-9 text-xs font-semibold shadow-sm shadow-violet-500/25 cursor-pointer"
+                                        className="rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white gap-2 h-9 px-4 text-xs font-bold shadow-md shadow-violet-500/20 cursor-pointer transition-all"
                                     >
                                         <Plus className="size-3.5" /> Tambah Sprint Baru
                                     </Button>
@@ -1970,7 +2147,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
 
                         {project.sprints?.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40">
+                            <div className="rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 p-12 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl">
                                 Belum ada sprint untuk proyek ini. Klik tombol <strong>Tambah Sprint Baru</strong> di atas untuk membuat siklus kerja pertama.
                             </div>
                         ) : (
@@ -1979,29 +2156,36 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     const totalTasks = sprint.tasks?.length ?? 0;
                                     const completedTasks = sprint.tasks?.filter((t: any) => t.status === 'done').length ?? 0;
                                     const percent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                                    const hairlineTone: HairlineTone =
+                                        sprint.status === 'active'
+                                            ? 'emerald'
+                                            : sprint.status === 'completed'
+                                            ? 'cyan'
+                                            : 'violet';
 
                                     return (
                                         <div
                                             key={sprint.id}
-                                            className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 backdrop-blur-xl shadow-xs hover:border-violet-500/40 transition-all flex flex-col justify-between space-y-4 min-w-0"
+                                            className={`${WORKSPACE_CARD_CLASS} p-5 hover:border-violet-500/40 dark:hover:border-violet-400/35 hover:shadow-lg hover:shadow-violet-500/[0.06] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between space-y-4 min-w-0`}
                                         >
+                                            <CardTopHairline tone={hairlineTone} />
                                             {/* Top Status & Quick Action Buttons */}
-                                            <div className="flex items-center justify-between gap-2 min-w-0">
+                                            <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
                                                 <div>
                                                     {sprint.status === 'active' && (
-                                                        <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 text-[11px] font-bold gap-1.5 py-1 px-2.5">
+                                                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 text-[11px] font-bold gap-1.5 py-1 px-2.5 rounded-xl">
                                                             <span className="size-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                                                             Sedang Berjalan (Active)
                                                         </Badge>
                                                     )}
                                                     {sprint.status === 'completed' && (
-                                                        <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25 text-[11px] font-bold gap-1.5 py-1 px-2.5">
-                                                            <CheckCircle2 className="size-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                                                        <Badge variant="outline" className="bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/25 text-[11px] font-bold gap-1.5 py-1 px-2.5 rounded-xl">
+                                                            <CheckCircle2 className="size-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
                                                             Selesai (Completed)
                                                         </Badge>
                                                     )}
                                                     {sprint.status === 'planned' && (
-                                                        <Badge className="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700 text-[11px] font-bold gap-1.5 py-1 px-2.5">
+                                                        <Badge variant="outline" className="bg-slate-100/80 text-slate-700 dark:bg-white/[0.05] dark:text-slate-300 border-slate-200/80 dark:border-white/10 text-[11px] font-bold gap-1.5 py-1 px-2.5 rounded-xl">
                                                             <Clock className="size-3.5 text-slate-400 shrink-0" />
                                                             Direncanakan (Planned)
                                                         </Badge>
@@ -2017,7 +2201,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             taskForm.setData('sprint_id', sprint.id);
                                                             setIsTaskModalOpen(true);
                                                         }}
-                                                        className="text-xs text-violet-600 dark:text-violet-400 hover:text-violet-700 hover:bg-violet-50 dark:hover:bg-slate-800 gap-1 h-8 px-2.5 rounded-lg font-semibold cursor-pointer"
+                                                        className="text-xs text-violet-600 dark:text-violet-300 hover:text-violet-700 hover:bg-violet-500/10 gap-1 h-8 px-2.5 rounded-xl font-semibold cursor-pointer"
                                                     >
                                                         <Plus className="size-3" /> Tugas
                                                     </Button>
@@ -2028,7 +2212,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="icon"
-                                                                    className="size-8 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                                                                    className="size-8 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer"
                                                                 >
                                                                     <MoreVertical className="size-4" />
                                                                 </Button>
@@ -2078,14 +2262,14 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             </div>
 
                                             {/* Sprint Title & Goal Box */}
-                                            <div className="space-y-2">
-                                                <h4 className="font-extrabold text-base text-slate-900 dark:text-white leading-snug line-clamp-2">
+                                            <div className="relative z-10 space-y-2.5">
+                                                <h4 className="font-[family-name:var(--font-brand)] font-extrabold text-base text-slate-900 dark:text-white leading-snug line-clamp-2">
                                                     {sprint.name}
                                                 </h4>
 
                                                 {sprint.goal ? (
-                                                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-700 dark:text-slate-300">
-                                                        <span className="font-bold text-violet-700 dark:text-violet-400 block mb-0.5 text-[10px] uppercase tracking-wider">
+                                                    <div className={`${WORKSPACE_SUBCARD_CLASS} p-3 text-xs text-slate-700 dark:text-slate-300`}>
+                                                        <span className="font-bold text-violet-700 dark:text-violet-300 block mb-0.5 text-[10px] uppercase tracking-wider">
                                                             Sasaran / Goal:
                                                         </span>
                                                         <p className="line-clamp-3 leading-relaxed">
@@ -2100,19 +2284,19 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             </div>
 
                                             {/* Progress Bar of Tasks */}
-                                            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+                                            <div className="relative z-10 space-y-1.5 pt-2.5 border-t border-slate-200/70 dark:border-white/[0.08]">
                                                 <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                                                     <span>Progres Tugas</span>
-                                                    <span className="font-bold text-slate-900 dark:text-white">
+                                                    <span className="font-bold text-slate-900 dark:text-white tabular-nums">
                                                         {percent}% ({completedTasks}/{totalTasks} Selesai)
                                                     </span>
                                                 </div>
-                                                <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                                <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
                                                     <div
                                                         className={`h-full rounded-full transition-all duration-300 ${
                                                             percent === 100
                                                                 ? 'bg-emerald-500'
-                                                                : 'bg-gradient-to-r from-violet-600 to-indigo-600'
+                                                                : 'bg-gradient-to-r from-violet-500 via-indigo-500 to-cyan-500'
                                                         }`}
                                                         style={{ width: `${percent}%` }}
                                                     />
@@ -2120,8 +2304,8 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             </div>
 
                                             {/* Sprint Card Footer: Clean Formatted Dates & Task Link */}
-                                            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs">
-                                                <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 font-medium">
+                                            <div className="relative z-10 pt-2.5 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+                                                <div className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 font-medium">
                                                     <Calendar className="size-3.5 text-slate-400 shrink-0" />
                                                     <span>
                                                         {formatSprintDate(sprint.start_date)} - {formatSprintDate(sprint.end_date)}
@@ -2131,9 +2315,9 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                 <button
                                                     type="button"
                                                     onClick={() => setActiveTab('tasks')}
-                                                    className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-400 hover:text-violet-700 dark:hover:text-violet-300 hover:underline cursor-pointer"
+                                                    className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 dark:text-violet-300 hover:text-violet-700 dark:hover:text-violet-200 hover:underline cursor-pointer"
                                                 >
-                                                    <span>{totalTasks} Tugas</span>
+                                                    <span className="tabular-nums">{totalTasks} Tugas</span>
                                                     <ArrowRight className="size-3" />
                                                 </button>
                                             </div>
@@ -2157,26 +2341,31 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                     return (
                     <div className="space-y-6">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                                    <ListTodo className="size-5 text-violet-500" />
-                                    Daftar Tugas & Subtask
-                                </h3>
-                                <p className="text-xs text-slate-500">
-                                    Kelola rincian tiket pekerjaan, penugasan developer, dan status penyelesaian.
-                                </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="violet" />
+                            <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+                                <span className="size-10 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 flex items-center justify-center shrink-0">
+                                    <ListTodo className="size-5" />
+                                </span>
+                                <div>
+                                    <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                        Daftar Tugas &amp; Subtask
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Kelola rincian tiket pekerjaan, penugasan developer, dan status penyelesaian.
+                                    </p>
+                                </div>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-3">
+                            <div className="relative z-10 flex flex-wrap items-center gap-3">
                                 {/* Jobdesk Filter Toggle */}
-                                <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                <div className="inline-flex p-1 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/[0.08]">
                                     <button
                                         type="button"
                                         onClick={() => setTaskFilter('all')}
-                                        className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
                                             taskFilter === 'all'
-                                                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                                                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                         }`}
                                     >
@@ -2185,10 +2374,10 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                     <button
                                         type="button"
                                         onClick={() => setTaskFilter('my_tasks')}
-                                        className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                                        className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 tabular-nums ${
                                             taskFilter === 'my_tasks'
-                                                ? 'bg-violet-600 text-white shadow-xs'
-                                                : 'text-slate-600 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400'
+                                                ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-xs'
+                                                : 'text-slate-600 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-300'
                                         }`}
                                     >
                                         <CheckSquare className="size-3.5" />
@@ -2198,7 +2387,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                                 <Button
                                     onClick={() => setIsTaskModalOpen(true)}
-                                    className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white gap-2 h-9 text-xs cursor-pointer shadow-sm shadow-violet-500/25 shrink-0"
+                                    className="rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white gap-2 h-9 px-4 text-xs font-bold cursor-pointer shadow-md shadow-violet-500/20 shrink-0 transition-all"
                                 >
                                     <Plus className="size-3.5" /> Tambah Tugas Baru
                                 </Button>
@@ -2206,62 +2395,66 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
 
                         {displayedTasks.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40">
+                            <div className="rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 p-12 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl">
                                 {taskFilter === 'my_tasks'
                                     ? 'Belum ada tugas yang ditugaskan kepada Anda pada proyek ini.'
                                     : 'Belum ada tugas di dalam proyek ini.'}
                             </div>
                         ) : (
-                            <div className="space-y-3 min-w-0 max-w-full">
+                            <div className="space-y-3.5 min-w-0 max-w-full">
                                 {displayedTasks.map((task) => {
                                     const isMyTask = is_admin || task.assigned_to === current_user_id;
+                                    const tMeta = TASK_STATUS_META[task.status as keyof typeof TASK_STATUS_META] ?? TASK_STATUS_META.todo;
+                                    const pMeta = PRIORITY_META[task.priority] ?? PRIORITY_META.medium;
+                                    const taskHairlineTone: HairlineTone =
+                                        task.status === 'done'
+                                            ? 'emerald'
+                                            : task.status === 'in_progress'
+                                            ? 'indigo'
+                                            : task.status === 'review'
+                                            ? 'amber'
+                                            : 'violet';
 
                                     return (
                                         <div
                                             key={task.id}
-                                            className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 backdrop-blur-xl shadow-xs hover:border-violet-500/40 transition-all space-y-3 min-w-0"
+                                            className={`${WORKSPACE_CARD_CLASS} p-4 sm:p-5 hover:border-violet-500/40 dark:hover:border-violet-400/35 hover:shadow-lg hover:shadow-violet-500/[0.05] transition-all space-y-3.5 min-w-0`}
                                         >
-                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                                <div className="space-y-1 min-w-0">
+                                            <CardTopHairline tone={taskHairlineTone} />
+                                            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                <div className="space-y-1.5 min-w-0">
                                                     <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="font-semibold text-sm text-slate-900 dark:text-white">
+                                                        <span className={`size-2 rounded-full shrink-0 ${tMeta.dotClass} ${task.status === 'in_progress' ? 'animate-pulse' : ''}`} />
+                                                        <span className="font-bold text-sm sm:text-[15px] text-slate-900 dark:text-white">
                                                             {task.title}
                                                         </span>
                                                         {task.assigned_to === current_user_id ? (
-                                                            <Badge className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-[10px] gap-1 px-2 py-0.5 shadow-xs border-0">
+                                                            <Badge className="bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-[10px] gap-1 px-2 py-0.5 shadow-xs border-0 rounded-lg">
                                                                 <CheckSquare className="size-2.5" /> Jobdesk Anda
                                                             </Badge>
                                                         ) : !is_admin ? (
-                                                            <Badge variant="outline" className="text-[10px] border-slate-300 dark:border-slate-700 text-slate-500 gap-1 bg-slate-50 dark:bg-slate-800/40">
+                                                            <Badge variant="outline" className="text-[10px] border-slate-300/80 dark:border-white/10 text-slate-500 dark:text-slate-400 gap-1 bg-slate-100/75 dark:bg-white/[0.04] rounded-lg">
                                                                 <Lock className="size-2.5" /> Read Only
                                                             </Badge>
                                                         ) : null}
-                                                        <Badge
-                                                            className={`text-[10px] capitalize font-medium ${
-                                                                task.status === 'done'
-                                                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                                                                    : task.status === 'in_progress'
-                                                                    ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-                                                                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                                                            }`}
-                                                        >
-                                                            {task.status.replace('_', ' ')}
+                                                        <Badge variant="outline" className={`text-[10px] font-bold rounded-lg ${tMeta.badgeClass}`}>
+                                                            {tMeta.label}
                                                         </Badge>
-                                                        <Badge variant="outline" className="text-[10px] text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700">
-                                                            {task.priority}
+                                                        <Badge variant="outline" className={`text-[10px] font-bold rounded-lg ${pMeta.badgeClass}`}>
+                                                            {pMeta.label}
                                                         </Badge>
                                                     </div>
                                                     {task.description && (
-                                                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
+                                                        <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
                                                             {task.description}
                                                         </p>
                                                     )}
                                                 </div>
 
-                                                <div className="flex items-center gap-3 shrink-0">
+                                                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                                                     {task.assignee ? (
-                                                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
-                                                            <User className="size-3 text-slate-400" />
+                                                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] px-2.5 py-1 rounded-xl">
+                                                            <User className="size-3 text-indigo-500" />
                                                             {task.assignee.name}
                                                         </div>
                                                     ) : (
@@ -2280,10 +2473,10 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                 );
                                                             }}
                                                         >
-                                                            <SelectTrigger className="w-32 h-8 rounded-lg text-xs bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                                                            <SelectTrigger className="w-34 h-8.5 rounded-xl text-xs font-semibold bg-white/90 dark:bg-slate-950/75 border-slate-200/90 dark:border-white/10 text-slate-800 dark:text-slate-100">
                                                                 <SelectValue />
                                                             </SelectTrigger>
-                                                            <SelectContent className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800">
+                                                            <SelectContent className="rounded-xl bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800">
                                                                 <SelectItem value="todo">Todo</SelectItem>
                                                                 <SelectItem value="in_progress">In Progress</SelectItem>
                                                                 <SelectItem value="review">Review</SelectItem>
@@ -2291,9 +2484,9 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             </SelectContent>
                                                         </Select>
                                                     ) : (
-                                                        <div 
+                                                        <div
                                                             title="Tugas milik anggota tim lain bersifat Read-Only"
-                                                            className="w-32 h-8 px-2.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between cursor-not-allowed select-none"
+                                                            className="w-32 h-8.5 px-2.5 rounded-xl text-xs font-semibold bg-slate-100/80 dark:bg-white/[0.04] text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between cursor-not-allowed select-none"
                                                         >
                                                             <span className="capitalize truncate">{task.status.replace('_', ' ')}</span>
                                                             <Lock className="size-3 text-slate-400 shrink-0" />
@@ -2302,11 +2495,11 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                                                     {/* Edit & Delete Actions for task owner / Admin */}
                                                     {isMyTask && (
-                                                        <div className="flex items-center gap-1 border-l border-slate-200 dark:border-slate-800 pl-2">
+                                                        <div className="flex items-center gap-1 border-l border-slate-200/80 dark:border-white/10 pl-2">
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openEditTaskModal(task)}
-                                                                className="size-8 rounded-lg text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer transition-colors"
+                                                                className="size-8 rounded-xl text-slate-400 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] flex items-center justify-center cursor-pointer transition-colors"
                                                                 title="Edit rincian tugas"
                                                             >
                                                                 <Pencil className="size-3.5" />
@@ -2314,7 +2507,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setDeletingTask(task)}
-                                                                className="size-8 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer transition-colors"
+                                                                className="size-8 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center cursor-pointer transition-colors"
                                                                 title="Hapus tugas"
                                                             >
                                                                 <Trash2 className="size-3.5" />
@@ -2325,13 +2518,13 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             </div>
 
                                             {/* Subtasks Checklist */}
-                                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5">
-                                                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                                                    <span>Subtask Checklist ({task.subtasks?.filter(s => s.is_done).length ?? 0}/{task.subtasks?.length ?? 0})</span>
+                                            <div className="relative z-10 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] space-y-2">
+                                                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                    <span className="tabular-nums">Subtask Checklist ({task.subtasks?.filter(s => s.is_done).length ?? 0}/{task.subtasks?.length ?? 0})</span>
                                                     {isMyTask && (
                                                         <button
                                                             onClick={() => setActiveTaskIdForSubtask(activeTaskIdForSubtask === task.id ? null : task.id)}
-                                                            className="text-violet-600 hover:underline flex items-center gap-1 cursor-pointer"
+                                                            className="text-violet-600 dark:text-violet-300 hover:underline flex items-center gap-1 font-bold cursor-pointer"
                                                         >
                                                             <Plus className="size-3" /> Tambah Subtask
                                                         </button>
@@ -2342,16 +2535,16 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     <div
                                                         key={subtask.id}
                                                         onClick={isMyTask ? () => handleToggleSubtask(subtask.id) : undefined}
-                                                        className={`flex items-center gap-2 text-xs py-1 px-2 rounded-lg ${
-                                                            isMyTask 
-                                                                ? 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer' 
+                                                        className={`flex items-center gap-2.5 text-xs py-1.5 px-2.5 rounded-xl border border-transparent ${
+                                                            isMyTask
+                                                                ? 'hover:bg-slate-100/80 dark:hover:bg-white/[0.04] hover:border-slate-200/70 dark:hover:border-white/[0.06] cursor-pointer transition-colors'
                                                                 : 'cursor-default select-none'
                                                         }`}
                                                     >
-                                                        <div className={`size-4 rounded border flex items-center justify-center ${subtask.is_done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-700'}`}>
+                                                        <div className={`size-4 rounded-md border flex items-center justify-center shrink-0 ${subtask.is_done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-950/60'}`}>
                                                             {subtask.is_done && <Check className="size-3" />}
                                                         </div>
-                                                        <span className={subtask.is_done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-300'}>
+                                                        <span className={subtask.is_done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}>
                                                             {subtask.title}
                                                         </span>
                                                     </div>
@@ -2366,9 +2559,9 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             onKeyDown={(e) => {
                                                                 if (e.key === 'Enter') handleAddSubtask(task.id);
                                                             }}
-                                                            className="h-8 text-xs rounded-lg"
+                                                            className="h-8 text-xs rounded-xl bg-white/90 dark:bg-slate-950/75 border-slate-200/90 dark:border-white/10"
                                                         />
-                                                        <Button size="sm" onClick={() => handleAddSubtask(task.id)} className="h-8 text-xs rounded-lg">
+                                                        <Button size="sm" onClick={() => handleAddSubtask(task.id)} className="h-8 text-xs rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold">
                                                             Simpan
                                                         </Button>
                                                     </div>
@@ -2376,17 +2569,17 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                             </div>
 
                                             {/* Task Deliverables & Attachments (Bukti Kerja) */}
-                                            <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
+                                            <div className="relative z-10 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] space-y-2">
                                                 <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                                     <div className="flex items-center gap-1.5">
                                                         <Paperclip className="size-3.5 text-cyan-500 shrink-0" />
-                                                        <span>Bukti Pengerjaan & Lampiran ({task.attachments?.length ?? 0})</span>
+                                                        <span className="tabular-nums">Bukti Pengerjaan &amp; Lampiran ({task.attachments?.length ?? 0})</span>
                                                     </div>
                                                     {isMyTask && (
                                                         <button
                                                             type="button"
                                                             onClick={() => openAttachmentModalForTask(task)}
-                                                            className="text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 font-bold text-[10.5px] cursor-pointer"
+                                                            className="text-cyan-600 dark:text-cyan-300 hover:underline flex items-center gap-1 font-bold text-[10.5px] cursor-pointer"
                                                         >
                                                             <Plus className="size-3" /> Unggah Bukti
                                                         </button>
@@ -2402,7 +2595,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             return (
                                                                 <div
                                                                     key={att.id}
-                                                                    className="p-2 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-white/5 hover:border-cyan-500/40 flex items-center justify-between gap-2 text-xs transition-colors group"
+                                                                    className="p-2.5 rounded-xl bg-slate-50/85 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/[0.08] hover:border-cyan-500/40 flex items-center justify-between gap-2 text-xs transition-colors group"
                                                                 >
                                                                     <button
                                                                         type="button"
@@ -2427,7 +2620,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                         <button
                                                                             type="button"
                                                                             onClick={() => openAttachmentPreview(att, task.attachments)}
-                                                                            className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-cyan-600 hover:border-cyan-500/40 flex items-center justify-center transition-colors cursor-pointer"
+                                                                            className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-cyan-600 hover:border-cyan-500/40 flex items-center justify-center transition-colors cursor-pointer"
                                                                             title="Pratinjau Berkas"
                                                                         >
                                                                             <Eye className="size-3" />
@@ -2435,7 +2628,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                         <a
                                                                             href={downloadUrl}
                                                                             download={att.file_name}
-                                                                            className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-cyan-600 flex items-center justify-center transition-colors"
+                                                                            className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:text-cyan-600 flex items-center justify-center transition-colors"
                                                                             title="Unduh Berkas"
                                                                         >
                                                                             <Download className="size-3" />
@@ -2444,7 +2637,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                             <button
                                                                                 type="button"
                                                                                 onClick={() => setDeletingAttachment(att)}
-                                                                                className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
+                                                                                className="size-6.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
                                                                                 title="Hapus Lampiran"
                                                                             >
                                                                                 <Trash2 className="size-3" />
@@ -2456,13 +2649,13 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                         })}
                                                     </div>
                                                 ) : (
-                                                    <div className="p-2 rounded-xl bg-slate-50/50 dark:bg-slate-950/40 border border-dashed border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                                                    <div className="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-950/50 border border-dashed border-slate-200/80 dark:border-white/[0.08] flex items-center justify-between text-[11px] text-slate-400">
                                                         <span>Belum ada berkas atau bukti kerja yang dilampirkan.</span>
                                                         {isMyTask && (
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openAttachmentModalForTask(task)}
-                                                                className="text-violet-600 dark:text-violet-400 hover:underline font-semibold cursor-pointer shrink-0"
+                                                                className="text-violet-600 dark:text-violet-300 hover:underline font-semibold cursor-pointer shrink-0"
                                                             >
                                                                 + Tambah
                                                             </button>
@@ -2482,19 +2675,25 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 {/* TAB: TEAM (DYNAMIC ROLES) */}
                 {activeTab === 'team' && (
                     <div className="space-y-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-900 dark:text-white">
-                                    Tim & Penugasan Peran Dinamis
-                                </h3>
-                                <p className="text-xs text-slate-500">
-                                    Tugaskan anggota tim dengan peran bebas (misal: Lead Architect, QA Tester, Frontend Specialist) tanpa terikat seeder statis.
-                                </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="indigo" />
+                            <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+                                <span className="size-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                                    <Users className="size-5" />
+                                </span>
+                                <div>
+                                    <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                        Tim &amp; Penugasan Peran Dinamis
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Tugaskan anggota tim dengan peran bebas (misal: Lead Architect, QA Tester, Frontend Specialist) tanpa terikat seeder statis.
+                                    </p>
+                                </div>
                             </div>
                             {is_admin && (
                                 <Button
                                     onClick={openAssignMemberModal}
-                                    className="rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white shadow-md shadow-violet-500/20 gap-2 h-9 text-xs font-bold cursor-pointer"
+                                    className="relative z-10 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white shadow-md shadow-violet-500/20 gap-2 h-9 px-4 text-xs font-bold cursor-pointer shrink-0 transition-all"
                                 >
                                     <UserPlus className="size-3.5" /> Tambah Anggota Tim Dinamis
                                 </Button>
@@ -2502,7 +2701,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
 
                         {project.members?.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400">
+                            <div className="rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 p-12 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl">
                                 Belum ada anggota yang ditugaskan ke proyek ini.
                             </div>
                         ) : (
@@ -2510,9 +2709,10 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 {project.members?.map((member) => (
                                     <div
                                         key={member.id}
-                                        className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 backdrop-blur-xl shadow-xs flex items-center justify-between min-w-0"
+                                        className={`${WORKSPACE_CARD_CLASS} p-4 sm:p-5 hover:border-violet-500/40 dark:hover:border-violet-400/35 hover:shadow-lg hover:shadow-violet-500/[0.06] hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-between gap-3 min-w-0`}
                                     >
-                                        <div className="flex items-center gap-3 min-w-0">
+                                        <CardTopHairline tone="violet" />
+                                        <div className="relative z-10 flex items-center gap-3.5 min-w-0">
                                             {/* Ornamental Circular Avatar */}
                                             <div className="relative flex items-center justify-center shrink-0">
                                                 <div className="relative p-[2px] rounded-full bg-gradient-to-tr from-violet-600 via-indigo-500 to-cyan-400 shadow-sm shadow-violet-500/30">
@@ -2538,14 +2738,16 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div className="min-w-0">
+                                            <div className="min-w-0 space-y-1">
                                                 <div className="font-bold text-sm text-slate-900 dark:text-white truncate">
                                                     {member.user?.name}
                                                 </div>
-                                                <div className="text-xs text-violet-600 dark:text-violet-400 font-semibold truncate">
-                                                    {member.role_in_project}
+                                                <div>
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-[11px] text-violet-700 dark:text-violet-300 font-semibold truncate max-w-full">
+                                                        {member.role_in_project}
+                                                    </span>
                                                 </div>
-                                                <div className="text-[11px] text-slate-400 truncate">
+                                                <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                                                     {member.user?.email}
                                                 </div>
                                             </div>
@@ -2556,7 +2758,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                 size="icon"
                                                 variant="ghost"
                                                 onClick={() => openDeleteMemberModal(member)}
-                                                className="size-8 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg cursor-pointer shrink-0 transition-colors"
+                                                className="relative z-10 size-8 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 rounded-xl cursor-pointer shrink-0 transition-colors"
                                                 title={`Hapus penugasan ${member.user?.name ?? 'anggota'}`}
                                             >
                                                 <Trash2 className="size-4" />
@@ -2572,74 +2774,84 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 {/* TAB: FINANCES */}
                 {is_admin && activeTab === 'finances' && (
                     <div className="space-y-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="font-bold text-lg text-slate-900 dark:text-white">
-                                    Catatan Keuangan & Struk Pembayaran
-                                </h3>
-                                <p className="text-xs text-slate-500">
-                                    Rekam termin masuk dari klien dan biaya pengeluaran langsung untuk proyek ini.
-                                </p>
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="emerald" />
+                            <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+                                <span className="size-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                                    <Coins className="size-5" />
+                                </span>
+                                <div>
+                                    <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                        Catatan Keuangan &amp; Struk Pembayaran
+                                    </h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                        Rekam termin masuk dari klien dan biaya pengeluaran langsung untuk proyek ini.
+                                    </p>
+                                </div>
                             </div>
                             <Button
                                 onClick={() => setIsFinanceModalOpen(true)}
-                                className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white gap-2 h-9 text-xs"
+                                className="relative z-10 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-indigo-500 text-white gap-2 h-9 px-4 text-xs font-bold shadow-md shadow-violet-500/20 cursor-pointer shrink-0 transition-all"
                             >
                                 <Plus className="size-3.5" /> Catat Transaksi
                             </Button>
                         </div>
 
                         {project.finances?.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center text-slate-500">
+                            <div className="rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 p-12 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl">
                                 Belum ada catatan transaksi keuangan untuk proyek ini.
                             </div>
                         ) : (
-                            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto min-w-0 max-w-full shadow-sm">
-                                <table className="w-full text-left text-xs border-collapse min-w-[620px]">
-                                    <thead>
-                                        <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 font-semibold text-slate-600 dark:text-slate-400">
-                                            <th className="py-3 px-4">Tanggal</th>
-                                            <th className="py-3 px-4">Jenis Transaksi</th>
-                                            <th className="py-3 px-4">Keterangan / Judul</th>
-                                            <th className="py-3 px-4">Kategori</th>
-                                            <th className="py-3 px-4 text-right">Nominal (Rp)</th>
-                                            <th className="py-3 px-4 text-center">Struk / Bukti</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                                        {project.finances?.map((fin) => (
-                                            <tr key={fin.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors">
-                                                <td className="py-3 px-4 text-slate-500">{fin.transaction_date}</td>
-                                                <td className="py-3 px-4">
-                                                    <Badge
-                                                        className={fin.type === 'income' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'}
-                                                    >
-                                                        {fin.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
-                                                    </Badge>
-                                                </td>
-                                                <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">{fin.title}</td>
-                                                <td className="py-3 px-4 text-slate-500 dark:text-slate-400">{fin.category ?? '-'}</td>
-                                                <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
-                                                    {formatCurrency(fin.amount)}
-                                                </td>
-                                                <td className="py-3 px-4 text-center">
-                                                    {fin.receipt_file || fin.receipt_url ? (
-                                                        <a
-                                                            href={fin.receipt_url ?? (fin.receipt_file?.startsWith('http') || fin.receipt_file?.startsWith('/') ? fin.receipt_file : `/storage/${fin.receipt_file}`)}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="text-violet-600 dark:text-violet-400 hover:underline inline-flex items-center justify-center gap-1 font-semibold"
-                                                        >
-                                                            <Receipt className="size-3" /> Lihat
-                                                        </a>
-                                                    ) : (
-                                                        <span className="text-slate-400 dark:text-slate-600">-</span>
-                                                    )}
-                                                </td>
+                            <div className={`${WORKSPACE_CARD_CLASS} min-w-0 max-w-full`}>
+                                <CardTopHairline tone="emerald" />
+                                <div className="overflow-x-auto min-w-0 max-w-full">
+                                    <table className="w-full text-left text-xs border-collapse min-w-[620px]">
+                                        <thead>
+                                            <tr className="border-b border-slate-200/75 dark:border-white/[0.08] bg-slate-50/90 dark:bg-slate-950/60 font-bold text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                                <th className="py-3.5 px-4">Tanggal</th>
+                                                <th className="py-3.5 px-4">Jenis Transaksi</th>
+                                                <th className="py-3.5 px-4">Keterangan / Judul</th>
+                                                <th className="py-3.5 px-4">Kategori</th>
+                                                <th className="py-3.5 px-4 text-right">Nominal (Rp)</th>
+                                                <th className="py-3.5 px-4 text-center">Struk / Bukti</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200/60 dark:divide-white/[0.06]">
+                                            {project.finances?.map((fin) => (
+                                                <tr key={fin.id} className="hover:bg-slate-50/75 dark:hover:bg-white/[0.03] transition-colors">
+                                                    <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 tabular-nums">{fin.transaction_date}</td>
+                                                    <td className="py-3.5 px-4">
+                                                        <Badge
+                                                            variant="outline"
+                                                            className={`rounded-lg font-semibold ${fin.type === 'income' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25' : 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25'}`}
+                                                        >
+                                                            {fin.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+                                                        </Badge>
+                                                    </td>
+                                                    <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white">{fin.title}</td>
+                                                    <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400">{fin.category ?? '-'}</td>
+                                                    <td className="py-3.5 px-4 text-right font-bold text-slate-900 dark:text-white tabular-nums">
+                                                        {formatCurrency(fin.amount)}
+                                                    </td>
+                                                    <td className="py-3.5 px-4 text-center">
+                                                        {fin.receipt_file || fin.receipt_url ? (
+                                                            <a
+                                                                href={fin.receipt_url ?? (fin.receipt_file?.startsWith('http') || fin.receipt_file?.startsWith('/') ? fin.receipt_file : `/storage/${fin.receipt_file}`)}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-violet-500/10 border border-violet-500/20 text-violet-600 dark:text-violet-300 hover:bg-violet-500/20 font-semibold transition-colors"
+                                                            >
+                                                                <Receipt className="size-3" /> Lihat
+                                                            </a>
+                                                        ) : (
+                                                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         )}
                     </div>
@@ -2659,25 +2871,30 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                     return (
                         <div className="space-y-6">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <h3 className="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
-                                        <Paperclip className="size-5 text-cyan-500" />
-                                        Digital Asset & Deliverables Vault
-                                    </h3>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                        Pusat penyimpanan berkas bukti pengerjaan tugas, deliverable sprint, dan dokumen arsitektur proyek.
-                                    </p>
+                            <div className={`${WORKSPACE_CARD_CLASS} flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 sm:p-6`}>
+                                <CardTopHairline tone="cyan" />
+                                <div className="relative z-10 flex items-start sm:items-center gap-3.5">
+                                    <span className="size-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                                        <Paperclip className="size-5" />
+                                    </span>
+                                    <div>
+                                        <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                            Digital Asset &amp; Deliverables Vault
+                                        </h3>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                            Pusat penyimpanan berkas bukti pengerjaan tugas, deliverable sprint, dan dokumen arsitektur proyek.
+                                        </p>
+                                    </div>
                                 </div>
-                                <div className="flex flex-wrap items-center gap-2.5">
+                                <div className="relative z-10 flex flex-wrap items-center gap-2.5">
                                     {/* Filter Segmented Control */}
-                                    <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                                    <div className="inline-flex p-1 rounded-xl bg-slate-100/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/[0.08]">
                                         <button
                                             type="button"
                                             onClick={() => setAttachmentFilter('all')}
-                                            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
                                                 attachmentFilter === 'all'
-                                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                             }`}
                                         >
@@ -2686,10 +2903,10 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         <button
                                             type="button"
                                             onClick={() => setAttachmentFilter('tasks')}
-                                            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 tabular-nums ${
                                                 attachmentFilter === 'tasks'
-                                                    ? 'bg-cyan-600 text-white shadow-xs'
-                                                    : 'text-slate-600 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400'
+                                                    ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-xs'
+                                                    : 'text-slate-600 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-300'
                                             }`}
                                         >
                                             <CheckSquare className="size-3" />
@@ -2698,9 +2915,9 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         <button
                                             type="button"
                                             onClick={() => setAttachmentFilter('general')}
-                                            className={`px-3 py-1 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
                                                 attachmentFilter === 'general'
-                                                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
                                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                                             }`}
                                         >
@@ -2710,7 +2927,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                                     <Button
                                         onClick={openGeneralAttachmentModal}
-                                        className="rounded-xl bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 hover:from-cyan-700 hover:to-violet-700 text-white gap-2 h-9 text-xs cursor-pointer shadow-sm shadow-cyan-500/25 shrink-0"
+                                        className="rounded-xl bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white gap-2 h-9 px-4 text-xs font-bold cursor-pointer shadow-md shadow-cyan-500/20 shrink-0 transition-all"
                                     >
                                         <FileUp className="size-3.5" /> Unggah Berkas Baru
                                     </Button>
@@ -2718,7 +2935,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                             </div>
 
                             {filteredAttachments.length === 0 ? (
-                                <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 p-12 text-center text-slate-500 dark:text-slate-400 bg-white/40 dark:bg-slate-900/40">
+                                <div className="rounded-3xl border border-dashed border-slate-200/90 dark:border-white/10 p-12 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 bg-white/60 dark:bg-slate-900/50 backdrop-blur-xl">
                                     {attachmentFilter === 'tasks'
                                         ? 'Belum ada berkas bukti pengerjaan tugas yang diunggah oleh tim.'
                                         : attachmentFilter === 'general'
@@ -2737,13 +2954,14 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         return (
                                             <div
                                                 key={att.id}
-                                                className="group relative overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/90 backdrop-blur-xl shadow-xs hover:shadow-xl hover:shadow-cyan-500/10 hover:border-cyan-500/45 transition-all duration-300 flex flex-col justify-between min-w-0"
+                                                className={`${WORKSPACE_CARD_CLASS} group hover:shadow-xl hover:shadow-cyan-500/10 hover:border-cyan-500/45 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between min-w-0`}
                                             >
+                                                <CardTopHairline tone="cyan" />
                                                 {/* Visual Thumbnail / Format Preview Header */}
                                                 <button
                                                     type="button"
                                                     onClick={() => openAttachmentPreview(att, filteredAttachments)}
-                                                    className={`relative h-36 sm:h-40 w-full overflow-hidden border-b border-slate-200/70 dark:border-slate-800/80 bg-gradient-to-br ${styleMeta.bannerClass} flex items-center justify-center cursor-pointer text-left`}
+                                                    className={`relative h-36 sm:h-40 w-full overflow-hidden border-b border-slate-200/70 dark:border-white/[0.08] bg-gradient-to-br ${styleMeta.bannerClass} flex items-center justify-center cursor-pointer text-left`}
                                                     title="Klik untuk membuka pratinjau layar penuh"
                                                 >
                                                     {styleMeta.category === 'image' ? (
@@ -2789,7 +3007,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                 <span className="truncate">Tiket #{matchingTask.id}: {matchingTask.title}</span>
                                                             </div>
                                                         ) : (
-                                                            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[10px] font-semibold w-fit">
+                                                            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100/80 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 text-[10px] font-semibold w-fit">
                                                                 <FolderKanban className="size-2.5 text-slate-400" />
                                                                 <span>Dokumen Umum Proyek</span>
                                                             </div>
@@ -2799,21 +3017,21 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             <button
                                                                 type="button"
                                                                 onClick={() => openAttachmentPreview(att, filteredAttachments)}
-                                                                className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block truncate group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors text-left w-full cursor-pointer"
+                                                                className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white block truncate group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors text-left w-full cursor-pointer"
                                                                 title={att.file_name}
                                                             >
                                                                 {att.file_name}
                                                             </button>
                                                             <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                                                                <span className="font-medium">{formatFileSize(att.file_size)}</span>
+                                                                <span className="font-medium tabular-nums">{formatFileSize(att.file_size)}</span>
                                                                 <span>•</span>
                                                                 <span className="truncate">Oleh {att.uploader?.name ?? 'Anggota Tim'}</span>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-xs">
-                                                        <span className="text-[11px] text-slate-400 truncate">
+                                                    <div className="pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+                                                        <span className="text-[11px] text-slate-400 truncate tabular-nums">
                                                             {new Date(att.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                                                         </span>
 
@@ -2830,7 +3048,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                             <a
                                                                 href={downloadUrl}
                                                                 download={att.file_name}
-                                                                className="size-7.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 hover:border-cyan-500/40 text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 flex items-center justify-center transition-colors cursor-pointer"
+                                                                className="size-7.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-white/10 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 hover:border-cyan-500/40 text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-300 flex items-center justify-center transition-colors cursor-pointer"
                                                                 title="Unduh Berkas"
                                                             >
                                                                 <Download className="size-3.5" />
@@ -2839,7 +3057,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setDeletingAttachment(att)}
-                                                                    className="size-7.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-500/40 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
+                                                                    className="size-7.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-white/10 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-500/40 text-slate-400 hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
                                                                     title="Hapus Lampiran"
                                                                 >
                                                                     <Trash2 className="size-3.5" />
@@ -2860,13 +3078,14 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                 {/* TAB: CLIENT PORTAL (ADMIN ONLY) */}
                 {is_admin && activeTab === 'portal' && (
                     <div className="space-y-6 min-w-0 max-w-full">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-                            <div>
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold mb-1.5">
+                        <div className={`${WORKSPACE_CARD_CLASS} flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6`}>
+                            <CardTopHairline tone="cyan" />
+                            <div className="relative z-10">
+                                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold mb-2">
                                     <ShieldCheck className="size-3 text-cyan-500" />
                                     Portal Klien (Read-Only)
                                 </div>
-                                <h3 className="font-black text-xl text-slate-900 dark:text-white tracking-tight">
+                                <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-xl text-slate-900 dark:text-white tracking-tight">
                                     Manajemen Portal &amp; Akses Klien
                                 </h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -2874,11 +3093,11 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="relative z-10 flex items-center gap-2 shrink-0">
                                 <Button
                                     asChild
                                     size="sm"
-                                    className="bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 hover:from-cyan-700 hover:to-violet-700 text-white rounded-xl text-xs font-bold h-9 px-4 shadow-md shadow-cyan-500/25"
+                                    className="bg-gradient-to-r from-cyan-600 via-blue-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white rounded-xl text-xs font-bold h-9 px-4 shadow-md shadow-cyan-500/25 transition-all"
                                 >
                                     <a href={portalUrl} target="_blank" rel="noopener noreferrer">
                                         <ExternalLink className="size-3.5 mr-1.5" />
@@ -2899,28 +3118,47 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
 
                 {/* TAB: ACTIVITY LOGS */}
                 {activeTab === 'logs' && (
-                    <div className="space-y-4 min-w-0 max-w-full">
-                        <h3 className="font-bold text-lg text-slate-900 dark:text-white">
-                            Riwayat Audit & Perubahan Proyek
-                        </h3>
+                    <div className="space-y-6 min-w-0 max-w-full">
+                        <div className={`${WORKSPACE_CARD_CLASS} flex items-center gap-3.5 p-5 sm:p-6`}>
+                            <CardTopHairline tone="indigo" />
+                            <span className="relative z-10 size-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center shrink-0">
+                                <Activity className="size-5" />
+                            </span>
+                            <div className="relative z-10">
+                                <h3 className="font-[family-name:var(--font-brand)] font-extrabold text-lg text-slate-900 dark:text-white tracking-tight">
+                                    Riwayat Audit &amp; Perubahan Proyek
+                                </h3>
+                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Catatan kronologis perubahan status, tugas, sprint, serta kolaborasi tim.
+                                </p>
+                            </div>
+                        </div>
 
-                        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 backdrop-blur-xl shadow-xs space-y-3 min-w-0">
+                        <div className={`${WORKSPACE_CARD_CLASS} p-5 sm:p-6 space-y-2.5 min-w-0`}>
+                            <CardTopHairline tone="indigo" />
                             {project.activity_logs?.length === 0 ? (
-                                <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                                <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
                                     Belum ada log aktivitas untuk proyek ini.
                                 </div>
                             ) : (
                                 project.activity_logs?.map((log) => (
-                                    <div key={log.id} className="py-2.5 border-b border-slate-100 dark:border-slate-800/80 last:border-0 text-xs flex items-center justify-between gap-3 min-w-0">
-                                        <div className="min-w-0">
-                                            <span className="font-semibold text-slate-900 dark:text-white block truncate">
-                                                {log.description}
-                                            </span>
-                                            <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                                                Aksi: {log.action} • Oleh: {log.user?.name ?? 'Sistem'}
+                                    <div key={log.id} className={`${WORKSPACE_SUBCARD_CLASS} px-4 py-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 min-w-0 hover:border-violet-500/30 transition-colors`}>
+                                        <div className="flex items-start sm:items-center gap-3 min-w-0">
+                                            <span className="size-2 rounded-full bg-indigo-500 shrink-0 mt-1.5 sm:mt-0" />
+                                            <div className="min-w-0">
+                                                <span className="font-semibold text-slate-900 dark:text-white block truncate">
+                                                    {log.description}
+                                                </span>
+                                                <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                                    <span className="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-white/[0.06] font-mono text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+                                                        {log.action}
+                                                    </span>
+                                                    <span>•</span>
+                                                    <span>Oleh: {log.user?.name ?? 'Sistem'}</span>
+                                                </div>
                                             </div>
                                         </div>
-                                        <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 whitespace-nowrap">
+                                        <span className="text-[11px] text-slate-400 dark:text-slate-400 shrink-0 whitespace-nowrap tabular-nums pl-5 sm:pl-0">
                                             {new Date(log.created_at).toLocaleString('id-ID')}
                                         </span>
                                     </div>
