@@ -31,6 +31,7 @@ import type { PmsProject } from '@/types/pms';
 interface ClientPortalPanelProps {
     project: PmsProject;
     variant?: 'modal' | 'tab';
+    isAdmin?: boolean;
 }
 
 function generateNumericPin(): string {
@@ -66,10 +67,12 @@ function isValidEmailFormat(value: string): boolean {
 export function ClientPortalPanel({
     project,
     variant = 'modal',
+    isAdmin = true,
 }: ClientPortalPanelProps) {
     const savedPin = (project.portal_pin ?? '').trim();
     const savedEmail = (project.client_email ?? '').trim();
     const isPortalActive = project.is_portal_active !== false;
+    const hasPinProtection = project.has_portal_pin ?? Boolean(savedPin);
     const token = project.portal_token ?? '';
 
     const [clientEmail, setClientEmail] = useState(savedEmail);
@@ -376,7 +379,7 @@ export function ClientPortalPanel({
                         </Badge>
 
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
-                            {savedPin ? (
+                            {hasPinProtection ? (
                                 <>
                                     <Lock className="size-3 text-violet-500" />
                                     Wajib PIN
@@ -390,55 +393,62 @@ export function ClientPortalPanel({
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={isPortalActive}
-                            aria-label="Aktifkan atau nonaktifkan akses portal klien"
-                            disabled={isTogglingPortal}
-                            onClick={handleTogglePortal}
-                            className={cn(
-                                'relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 disabled:opacity-50',
-                                isPortalActive
-                                    ? 'border-emerald-500/40 bg-emerald-500'
-                                    : 'border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800',
-                            )}
-                        >
-                            <span
+                    {isAdmin ? (
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                role="switch"
+                                aria-checked={isPortalActive}
+                                aria-label="Aktifkan atau nonaktifkan akses portal klien"
+                                disabled={isTogglingPortal}
+                                onClick={handleTogglePortal}
                                 className={cn(
-                                    'inline-block size-4 rounded-full bg-white shadow-sm transition-transform duration-200',
+                                    'relative inline-flex h-5.5 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 disabled:opacity-50',
                                     isPortalActive
-                                        ? 'translate-x-5'
-                                        : 'translate-x-0.5',
+                                        ? 'border-emerald-500/40 bg-emerald-500'
+                                        : 'border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-800',
                                 )}
-                            />
-                        </button>
+                            >
+                                <span
+                                    className={cn(
+                                        'inline-block size-4 rounded-full bg-white shadow-sm transition-transform duration-200',
+                                        isPortalActive
+                                            ? 'translate-x-5'
+                                            : 'translate-x-0.5',
+                                    )}
+                                />
+                            </button>
 
-                        <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={isRegenerating}
-                            onClick={() =>
-                                setIsConfirmingRegenerate((prev) => !prev)
-                            }
-                            title="Buat ulang tautan portal format slug proyek"
-                            className={cn(
-                                'h-7.5 cursor-pointer rounded-lg px-2.5 text-[11px] font-semibold transition-colors',
-                                isConfirmingRegenerate
-                                    ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                                    : 'border-slate-200/90 bg-white text-slate-600 hover:border-amber-400/50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white',
-                            )}
-                        >
-                            <RefreshCw className="mr-1 size-3" />
-                            Perbarui Tautan
-                        </Button>
-                    </div>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isRegenerating}
+                                onClick={() =>
+                                    setIsConfirmingRegenerate((prev) => !prev)
+                                }
+                                title="Buat ulang tautan portal format slug proyek"
+                                className={cn(
+                                    'h-7.5 cursor-pointer rounded-lg px-2.5 text-[11px] font-semibold transition-colors',
+                                    isConfirmingRegenerate
+                                        ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                        : 'border-slate-200/90 bg-white text-slate-600 hover:border-amber-400/50 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white',
+                                )}
+                            >
+                                <RefreshCw className="mr-1 size-3" />
+                                Perbarui Tautan
+                            </Button>
+                        </div>
+                    ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-0.5 text-[10.5px] font-semibold text-cyan-700 dark:text-cyan-300">
+                            <Eye className="size-3" />
+                            Mode Monitoring Tim
+                        </span>
+                    )}
                 </div>
 
                 {/* Inline Luxury Confirmation Bar (Replaces Native Browser Confirm) */}
-                {isConfirmingRegenerate && (
+                {isAdmin && isConfirmingRegenerate && (
                     <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-amber-500/30 bg-amber-50/90 p-3 text-xs animate-in fade-in-0 slide-in-from-top-1 duration-150 sm:flex-row sm:items-center dark:border-amber-500/25 dark:bg-amber-500/10">
                         <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
                             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -509,7 +519,7 @@ export function ClientPortalPanel({
                         </Button>
                     </div>
 
-                    {isLegacyRandomToken && !isConfirmingRegenerate && (
+                    {isAdmin && isLegacyRandomToken && !isConfirmingRegenerate && (
                         <p className="text-[11px] text-amber-600 dark:text-amber-400">
                             Tautan ini masih menggunakan token acak lama. Klik{' '}
                             <button
@@ -520,6 +530,12 @@ export function ClientPortalPanel({
                                 Perbarui Tautan
                             </button>{' '}
                             untuk beralih ke URL slug proyek yang lebih ringkas.
+                        </p>
+                    )}
+
+                    {!isAdmin && !isPortalActive && (
+                        <p className="text-[11px] text-rose-600 dark:text-rose-400">
+                            Portal klien saat ini sedang dinonaktifkan oleh Administrator.
                         </p>
                     )}
 
@@ -543,25 +559,27 @@ export function ClientPortalPanel({
                         </div>
 
                         <div className="flex items-center gap-1.5">
-                            <Button
-                                type="button"
-                                size="sm"
-                                variant="ghost"
-                                onClick={handleCopyInviteMessage}
-                                className="h-7 cursor-pointer rounded-lg px-2 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-violet-300"
-                            >
-                                {copiedInviteText ? (
-                                    <>
-                                        <Check className="mr-1 size-3 text-emerald-500" />
-                                        Pesan Tersalin
-                                    </>
-                                ) : (
-                                    <>
-                                        <MessageSquareShare className="mr-1 size-3 text-violet-500" />
-                                        Salin Chat Undangan
-                                    </>
-                                )}
-                            </Button>
+                            {isAdmin && (
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={handleCopyInviteMessage}
+                                    className="h-7 cursor-pointer rounded-lg px-2 text-[11px] font-semibold text-slate-600 hover:bg-white hover:text-violet-700 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-violet-300"
+                                >
+                                    {copiedInviteText ? (
+                                        <>
+                                            <Check className="mr-1 size-3 text-emerald-500" />
+                                            Pesan Tersalin
+                                        </>
+                                    ) : (
+                                        <>
+                                            <MessageSquareShare className="mr-1 size-3 text-violet-500" />
+                                            Salin Chat Undangan
+                                        </>
+                                    )}
+                                </Button>
+                            )}
 
                             <Button
                                 asChild
@@ -583,8 +601,10 @@ export function ClientPortalPanel({
                 </div>
             </div>
 
-            {/* 2. Proteksi PIN Opsional (Independen) */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
+            {isAdmin ? (
+                <>
+                    {/* 2. Proteksi PIN Opsional (Independen) */}
+                    <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-600 dark:text-violet-400">
@@ -793,6 +813,29 @@ export function ClientPortalPanel({
                     </Button>
                 </div>
             </div>
+                </>
+            ) : (
+                <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 dark:border-white/[0.08] dark:bg-slate-900/60">
+                    <div className="flex items-start gap-3">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+                            <ShieldCheck className="size-4" />
+                        </div>
+                        <div className="space-y-1 text-xs">
+                            <p className="font-bold text-slate-900 dark:text-white">
+                                Akses Monitoring Tim (Read-Only)
+                            </p>
+                            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                Pengaturan status portal, PIN keamanan, alamat
+                                email klien, serta pengiriman laporan dikelola
+                                oleh Administrator. Anda dapat memantau status
+                                portal dan membuka pratinjau langsung untuk
+                                memastikan progres, tugas, serta berkas proyek
+                                tampil rapi bagi klien.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* 4. Ringkasan Tampilan Portal (Tab View Only) */}
             {variant === 'tab' && (

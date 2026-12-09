@@ -398,13 +398,13 @@ function KanbanTaskModalBody({
                             Deskripsi / Catatan Teknis
                         </Label>
                         <Textarea
-                            rows={3}
+                            rows={6}
                             value={form.data.description}
                             onChange={(e) =>
                                 form.setData('description', e.target.value)
                             }
                             placeholder="Rincian deliverable atau acceptance criteria..."
-                            className="rounded-xl border-slate-200/90 bg-white text-xs leading-relaxed dark:border-white/10 dark:bg-slate-950/70"
+                            className="min-h-[172px] rounded-xl border-slate-200/90 bg-white text-xs leading-relaxed dark:border-white/10 dark:bg-slate-950/70"
                         />
                     </div>
 

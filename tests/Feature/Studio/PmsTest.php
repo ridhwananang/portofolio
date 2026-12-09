@@ -191,7 +191,7 @@ test('admin can upload avatar and update dynamic user profile', function () {
     $user = User::where('email', 'budi.santoso@studio.com')->first();
     expect($user)->not->toBeNull();
     expect($user->avatar)->not->toBeNull();
-    \Illuminate\Support\Facades\Storage::disk('public')->assertExists($user->avatar);
+    \Illuminate\Support\Facades\Storage::disk('public')->assertExists($user->getRawOriginal('avatar'));
 
     // Update with new avatar and dynamic role
     $newFile = \Illuminate\Http\UploadedFile::fake()->image('budi_new.png');
@@ -207,7 +207,7 @@ test('admin can upload avatar and update dynamic user profile', function () {
     $user->refresh();
     expect($user->name)->toBe('Budi Santoso Updated');
     expect($user->role_title)->toBe('Chief Technology Officer');
-    \Illuminate\Support\Facades\Storage::disk('public')->assertExists($user->avatar);
+    \Illuminate\Support\Facades\Storage::disk('public')->assertExists($user->getRawOriginal('avatar'));
 });
 
 test('finances index automatically displays projects with budgets and syncs linked paid orders', function () {

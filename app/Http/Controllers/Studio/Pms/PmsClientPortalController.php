@@ -43,10 +43,15 @@ class PmsClientPortalController extends Controller
             ]);
         }
 
-        // 2. PIN Protection Check
+        $user = $request->user();
+        $isAuthorizedTeam = $user && ($user->isAdmin() || $project->members()->where('user_id', $user->id)->exists());
+
+        // 2. PIN Protection Check (Authorized project team & admin can preview directly)
         $requiresPin = ! empty($project->portal_pin);
         $sessionKey = "portal_pms_verified_{$project->id}";
-        $isVerified = $requiresPin ? (bool) $request->session()->get($sessionKey, false) : true;
+        $isVerified = $requiresPin
+            ? ($isAuthorizedTeam || (bool) $request->session()->get($sessionKey, false))
+            : true;
 
         if ($requiresPin && ! $isVerified) {
             return Inertia::render('portal/pms/show', [
@@ -62,8 +67,10 @@ class PmsClientPortalController extends Controller
             ]);
         }
 
-        // 3. Update last accessed timestamp
-        $project->update(['portal_last_accessed_at' => now()]);
+        // 3. Update last accessed timestamp only for external client visits
+        if (! $isAuthorizedTeam) {
+            $project->update(['portal_last_accessed_at' => now()]);
+        }
 
         // 4. Load client-safe data (NO finances, NO internal notes, NO team salaries)
         $project->load([
@@ -489,7 +496,10 @@ class PmsClientPortalController extends Controller
             abort(404);
         }
 
-        if (! empty($project->portal_pin) && ! $request->session()->get("portal_pms_verified_{$project->id}", false)) {
+        $user = $request->user();
+        $isAuthorizedTeam = $user && ($user->isAdmin() || $project->members()->where('user_id', $user->id)->exists());
+
+        if (! empty($project->portal_pin) && ! $isAuthorizedTeam && ! $request->session()->get("portal_pms_verified_{$project->id}", false)) {
             abort(403, 'Verifikasi PIN portal diperlukan untuk mengakses berkas.');
         }
     }

@@ -2,15 +2,12 @@ import { Link } from '@inertiajs/react';
 import { CalendarDays, FolderKanban, Plus, Sparkles, Zap } from 'lucide-react';
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import type { PmsProjectHealth } from '@/types/pms';
-import { ClientPortalLinkButton } from './client-portal-link-button';
 
 interface CockpitHeroBannerProps {
     isAdmin: boolean;
-    primaryPortalProject?: PmsProjectHealth | null;
 }
 
-export function CockpitHeroBanner({ isAdmin, primaryPortalProject }: CockpitHeroBannerProps) {
+export function CockpitHeroBanner({ isAdmin }: CockpitHeroBannerProps) {
     const todayFormatted = new Intl.DateTimeFormat('id-ID', {
         weekday: 'long',
         day: 'numeric',
@@ -114,13 +111,6 @@ export function CockpitHeroBanner({ isAdmin, primaryPortalProject }: CockpitHero
                             <span>Timeline</span>
                         </Link>
                     </Button>
-
-                    <ClientPortalLinkButton
-                        project={primaryPortalProject}
-                        isAdmin={isAdmin}
-                        size="default"
-                        className="h-10 sm:h-11 px-4 whitespace-nowrap"
-                    />
                 </div>
             </div>
         </section>

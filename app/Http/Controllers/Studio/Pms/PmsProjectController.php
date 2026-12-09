@@ -48,6 +48,13 @@ class PmsProjectController extends Controller
 
         $projects = $projectsQuery->paginate(12)->withQueryString();
 
+        if (! $isAdmin) {
+            $projects->getCollection()->each(function (PmsProject $p) {
+                $p->setAttribute('has_portal_pin', filled($p->portal_pin));
+                $p->makeHidden(['portal_pin', 'client_email']);
+            });
+        }
+
         $availableUsers = $isAdmin ? User::where('status', 'active')
             ->select('id', 'name', 'email', 'avatar', 'role_title')
             ->orderBy('name')
@@ -248,6 +255,11 @@ class PmsProjectController extends Controller
             'activityLogs.user' => fn ($q) => $q->latest('created_at')->limit(20),
             'projectOrder',
         ]);
+
+        $project->setAttribute('has_portal_pin', filled($project->portal_pin));
+        if (! $isAdmin) {
+            $project->makeHidden(['portal_pin', 'client_email']);
+        }
 
         $availableUsers = $isAdmin ? User::where('status', 'active')
             ->select('id', 'name', 'email', 'avatar', 'role_title')

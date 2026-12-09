@@ -6,9 +6,11 @@ use App\Mail\PmsPortalInviteMail;
 use App\Mail\PmsProgressReportMail;
 use App\Models\Pms\PmsAttachment;
 use App\Models\Pms\PmsProject;
+use App\Models\Pms\PmsProjectMember;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -150,6 +152,8 @@ class PmsClientPortalTest extends TestCase
         });
 
         // Guest can access canonical /portal/{token} and verify PIN via /portal/{token}/verify-pin
+        Auth::logout();
+
         $this->get("/portal/{$project->portal_token}")
             ->assertStatus(200)
             ->assertInertia(fn ($page) => $page
@@ -250,6 +254,52 @@ class PmsClientPortalTest extends TestCase
                 'client_email' => 'hacker@test.com',
             ])
             ->assertForbidden();
+    }
+
+    public function test_assigned_member_can_preview_pin_protected_portal_while_unassigned_user_is_gated(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $assignedMember = User::factory()->create(['is_admin' => false]);
+        $unassignedUser = User::factory()->create(['is_admin' => false]);
+
+        $project = PmsProject::create([
+            'created_by' => $admin->id,
+            'name' => 'Team Preview Project',
+            'code' => 'PRJ-TEAM-01',
+            'client' => 'PT Team Preview',
+            'portal_token' => 'team-preview-token',
+            'portal_pin' => '654321',
+            'is_portal_active' => true,
+        ]);
+
+        PmsProjectMember::create([
+            'project_id' => $project->id,
+            'user_id' => $assignedMember->id,
+            'role_in_project' => 'Full-Stack Developer',
+        ]);
+
+        // Assigned team member can preview directly without PIN and without polluting last accessed timestamp
+        $this->actingAs($assignedMember)
+            ->get("/portal/{$project->portal_token}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('portal/pms/show')
+                ->where('requires_pin', false)
+                ->where('is_verified', true)
+                ->where('project.name', 'Team Preview Project')
+            );
+
+        $this->assertNull($project->fresh()->portal_last_accessed_at);
+
+        // Unassigned authenticated user still hits PIN gate
+        $this->actingAs($unassignedUser)
+            ->get("/portal/{$project->portal_token}")
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('portal/pms/show')
+                ->where('requires_pin', true)
+                ->where('is_verified', false)
+            );
     }
 
     public function test_client_portal_attachment_preview_and_download_respects_pin_and_s3_storage(): void

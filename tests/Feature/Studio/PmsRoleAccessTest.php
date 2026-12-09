@@ -133,7 +133,13 @@ test('non-admin cannot access workspace of unassigned project', function () {
         ->assertForbidden();
 });
 
-test('non-admin can access workspace of their assigned project', function () {
+test('non-admin can access workspace of their assigned project with masked client portal monitoring data', function () {
+    $this->assignedProject->update([
+        'portal_pin' => '123456',
+        'client_email' => 'secret-client@example.com',
+        'is_portal_active' => true,
+    ]);
+
     $response = $this->actingAs($this->developer)
         ->get("/studio/pms/projects/{$this->assignedProject->id}");
 
@@ -143,6 +149,11 @@ test('non-admin can access workspace of their assigned project', function () {
         ->where('is_admin', false)
         ->where('user_role_in_project', 'Lead Architect')
         ->where('current_user_id', $this->developer->id)
+        ->where('project.portal_token', $this->assignedProject->portal_token)
+        ->where('project.is_portal_active', true)
+        ->where('project.has_portal_pin', true)
+        ->missing('project.portal_pin')
+        ->missing('project.client_email')
     );
 });
 

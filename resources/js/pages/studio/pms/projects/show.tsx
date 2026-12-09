@@ -898,16 +898,14 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                             </div>
 
                             <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-                                {is_admin && (
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => setIsClientPortalModalOpen(true)}
-                                        className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9 text-xs font-semibold cursor-pointer border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10"
-                                    >
-                                        <ShieldCheck className="size-3.5 text-cyan-500" /> Portal Klien
-                                    </Button>
-                                )}
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => setIsClientPortalModalOpen(true)}
+                                    className="flex-1 sm:flex-none rounded-xl gap-1.5 h-9 text-xs font-semibold cursor-pointer border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/20 shadow-sm shadow-cyan-500/10"
+                                >
+                                    <ShieldCheck className="size-3.5 text-cyan-500" /> Portal Klien
+                                </Button>
                                 <Button
                                     size="sm"
                                     onClick={() => setIsTaskModalOpen(true)}
@@ -1056,7 +1054,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                             { id: 'team', label: 'Tim & Anggota', icon: Users, count: project.members?.length ?? 0 },
                             ...(is_admin ? [{ id: 'finances', label: 'Keuangan & Struk', icon: Coins, count: null }] : []),
                             { id: 'attachments', label: 'Lampiran', icon: Paperclip, count: project.attachments?.length ?? 0 },
-                            ...(is_admin ? [{ id: 'portal', label: 'Portal Klien', icon: ShieldCheck, count: project.is_portal_active !== false ? 'Live' : 'Off' }] : []),
+                            { id: 'portal', label: 'Portal Klien', icon: ShieldCheck, count: project.is_portal_active !== false ? 'Live' : 'Off' },
                             { id: 'logs', label: 'Log Aktivitas', icon: Activity, count: null },
                         ].map((tab) => {
                             const Icon = tab.icon;
@@ -2839,20 +2837,22 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                     );
                 })()}
 
-                {/* TAB: CLIENT PORTAL (ADMIN ONLY) */}
-                {is_admin && activeTab === 'portal' && (
+                {/* TAB: CLIENT PORTAL (ADMIN FULL CONTROL & TEAM MONITORING) */}
+                {activeTab === 'portal' && (
                     <div className="space-y-6 min-w-0 max-w-full">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                             <div>
                                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold mb-1.5">
                                     <ShieldCheck className="size-3 text-cyan-500" />
-                                    Portal Klien (Read-Only)
+                                    {is_admin ? 'Portal Klien (Read-Only)' : 'Monitoring Portal Klien'}
                                 </div>
                                 <h3 className="font-black text-xl text-slate-900 dark:text-white tracking-tight">
-                                    Manajemen Portal &amp; Akses Klien
+                                    {is_admin ? 'Manajemen Portal & Akses Klien' : 'Monitoring Portal & Pratinjau Klien'}
                                 </h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                    Bagikan tautan pantau proyek, atur verifikasi PIN opsional, dan kirim laporan progres ke email klien.
+                                    {is_admin
+                                        ? 'Bagikan tautan pantau proyek, atur verifikasi PIN opsional, dan kirim laporan progres ke email klien.'
+                                        : 'Pantau status akses portal, riwayat kunjungan klien, dan buka pratinjau tampilan yang dilihat klien secara langsung.'}
                                 </p>
                             </div>
 
@@ -2871,9 +2871,10 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                         </div>
 
                         <ClientPortalPanel
-                            key={`tab-${project.id}-${project.portal_token ?? ''}-${project.portal_pin ?? ''}-${project.client_email ?? ''}-${String(project.is_portal_active)}`}
+                            key={`tab-${project.id}-${project.portal_token ?? ''}-${project.portal_pin ?? ''}-${project.client_email ?? ''}-${String(project.is_portal_active)}-${String(is_admin)}`}
                             project={project}
                             variant="tab"
+                            isAdmin={is_admin}
                         />
                     </div>
                 )}
@@ -4435,16 +4436,17 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                         Portal Klien · {project.code}
                                     </DialogTitle>
                                     <DialogDescription className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                                        Kelola tautan pantau proyek untuk <strong className="font-semibold text-slate-700 dark:text-slate-300">{project.client}</strong>.
+                                        {is_admin ? 'Kelola tautan pantau proyek' : 'Pantau status akses & pratinjau portal'} untuk <strong className="font-semibold text-slate-700 dark:text-slate-300">{project.client}</strong>.
                                     </DialogDescription>
                                 </div>
                             </div>
                         </DialogHeader>
 
                         <ClientPortalPanel
-                            key={`modal-${project.id}-${project.portal_token ?? ''}-${project.portal_pin ?? ''}-${project.client_email ?? ''}-${String(project.is_portal_active)}`}
+                            key={`modal-${project.id}-${project.portal_token ?? ''}-${project.portal_pin ?? ''}-${project.client_email ?? ''}-${String(project.is_portal_active)}-${String(is_admin)}`}
                             project={project}
                             variant="modal"
+                            isAdmin={is_admin}
                         />
                     </DialogContent>
                 </Dialog>

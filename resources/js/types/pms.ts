@@ -163,6 +163,7 @@ export interface PmsProject {
     client_email?: string | null;
     portal_token?: string | null;
     portal_pin?: string | null;
+    has_portal_pin?: boolean;
     is_portal_active?: boolean;
     portal_last_accessed_at?: string | null;
     portal_last_email_sent_at?: string | null;
