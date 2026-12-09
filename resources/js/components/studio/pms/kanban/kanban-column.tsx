@@ -1,4 +1,4 @@
-import { Clock, Layers, Plus } from 'lucide-react';
+import { Layers, Plus } from 'lucide-react';
 import React from 'react';
 import type { TaskStatus } from '@/components/studio/pms/kanban-task-modal';
 import { Button } from '@/components/ui/button';
@@ -78,10 +78,6 @@ export function KanbanColumn({
     onTouchDragMove,
     onTouchDragEnd,
 }: KanbanColumnProps) {
-    const totalHours = tasks.reduce(
-        (sum, t) => sum + (Number(t.estimated_hours) || 0),
-        0,
-    );
     const isDropHovered = dragOverCol === column.id && draggedTaskId !== null;
 
     return (
@@ -130,15 +126,6 @@ export function KanbanColumn({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
-                    {totalHours > 0 && (
-                        <span
-                            title="Total estimasi jam di kolom ini"
-                            className="hidden items-center gap-1 rounded-lg border border-slate-200/80 bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 tabular-nums sm:inline-flex dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-400"
-                        >
-                            <Clock className="size-2.5" />
-                            {totalHours}j
-                        </span>
-                    )}
                     <Button
                         size="icon"
                         variant="ghost"

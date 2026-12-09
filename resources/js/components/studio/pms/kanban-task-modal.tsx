@@ -2,7 +2,6 @@ import { router, useForm } from '@inertiajs/react';
 import {
     Calendar,
     Check,
-    Clock,
     Layers,
     Lock,
     Plus,
@@ -131,9 +130,6 @@ function KanbanTaskModalBody({
             mode === 'edit' && task?.due_date
                 ? String(task.due_date).slice(0, 10)
                 : '',
-        estimated_hours: (mode === 'edit' && task
-            ? (task.estimated_hours ?? 0)
-            : 0) as string | number,
     });
 
     const activeProject = projects.find(
@@ -153,10 +149,6 @@ function KanbanTaskModalBody({
                 sprint_id: data.sprint_id ? Number(data.sprint_id) : null,
                 assigned_to: data.assigned_to ? Number(data.assigned_to) : null,
                 due_date: data.due_date || null,
-                estimated_hours:
-                    data.estimated_hours === ''
-                        ? 0
-                        : Number(data.estimated_hours),
             }));
 
             form.put(`/studio/pms/tasks/${task.id}`, {
@@ -182,8 +174,6 @@ function KanbanTaskModalBody({
             sprint_id: data.sprint_id ? Number(data.sprint_id) : null,
             assigned_to: data.assigned_to ? Number(data.assigned_to) : null,
             due_date: data.due_date || null,
-            estimated_hours:
-                data.estimated_hours === '' ? 0 : Number(data.estimated_hours),
         }));
 
         form.post('/studio/pms/tasks', {
@@ -484,42 +474,20 @@ function KanbanTaskModalBody({
                         </div>
                     </div>
 
-                    {/* Spacious Date + Estimate + Personal Assignee */}
-                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                        <div className="min-w-0 space-y-1.5">
-                            <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                <Calendar className="size-3.5 text-slate-400" />
-                                Tenggat Waktu
-                            </Label>
-                            <Input
-                                type="date"
-                                value={form.data.due_date}
-                                onChange={(e) =>
-                                    form.setData('due_date', e.target.value)
-                                }
-                                className="h-9.5 w-full rounded-xl border-slate-200/90 bg-white text-xs dark:border-white/10 dark:bg-slate-950/70"
-                            />
-                        </div>
-
-                        <div className="min-w-0 space-y-1.5">
-                            <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                <Clock className="size-3.5 text-slate-400" />
-                                Estimasi Waktu (Jam)
-                            </Label>
-                            <Input
-                                type="number"
-                                min={0}
-                                step="0.5"
-                                value={form.data.estimated_hours}
-                                onChange={(e) =>
-                                    form.setData(
-                                        'estimated_hours',
-                                        e.target.value,
-                                    )
-                                }
-                                className="h-9.5 w-full rounded-xl border-slate-200/90 bg-white text-xs dark:border-white/10 dark:bg-slate-950/70"
-                            />
-                        </div>
+                    {/* Due Date */}
+                    <div className="min-w-0 space-y-1.5">
+                        <Label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <Calendar className="size-3.5 text-slate-400" />
+                            Tenggat Waktu
+                        </Label>
+                        <Input
+                            type="date"
+                            value={form.data.due_date}
+                            onChange={(e) =>
+                                form.setData('due_date', e.target.value)
+                            }
+                            className="h-9.5 w-full rounded-xl border-slate-200/90 bg-white text-xs dark:border-white/10 dark:bg-slate-950/70"
+                        />
                     </div>
 
                     <div className="flex items-center justify-between gap-2 rounded-xl border border-violet-500/20 bg-violet-500/8 px-3.5 py-2.5">

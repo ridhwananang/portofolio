@@ -1,7 +1,6 @@
 import {
     Calendar,
     CheckCircle2,
-    Clock,
     GripVertical,
     MoreHorizontal,
     Pencil,
@@ -80,7 +79,6 @@ export function KanbanCard({
             ? Math.round((doneSubtasks / subtasks.length) * 100)
             : 0;
     const dueInfo = formatDueBadge(task.due_date);
-    const estHours = Number(task.estimated_hours) || 0;
     const priorityMeta = PRIORITY_META[task.priority] ?? PRIORITY_META.medium;
     const statusMeta = TASK_STATUS_META[task.status];
 
@@ -253,13 +251,6 @@ export function KanbanCard({
                         ) : (
                             <span className="truncate text-[10.5px] font-medium text-slate-400">
                                 {task.project?.name}
-                            </span>
-                        )}
-
-                        {density === 'standard' && estHours > 0 && (
-                            <span className="hidden shrink-0 items-center gap-0.5 rounded-lg bg-slate-100 px-1.5 py-1 text-[10px] font-medium whitespace-nowrap text-slate-500 tabular-nums sm:inline-flex dark:bg-slate-800 dark:text-slate-400">
-                                <Clock className="size-2.5" />
-                                {estHours}j
                             </span>
                         )}
                     </div>

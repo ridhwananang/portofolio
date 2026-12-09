@@ -500,7 +500,6 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
         priority: 'medium',
         assigned_to: is_admin ? '' : (current_user_id ? String(current_user_id) : ''),
         due_date: '',
-        estimated_hours: 0,
     });
 
     // Edit Task Form
@@ -512,8 +511,6 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
         priority: 'medium',
         assigned_to: '' as string | number,
         due_date: '',
-        estimated_hours: 0,
-        actual_hours: 0,
     });
 
     const openEditTaskModal = (task: PmsTask) => {
@@ -526,8 +523,6 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
             priority: task.priority,
             assigned_to: task.assigned_to ? String(task.assigned_to) : (is_admin ? '' : (current_user_id ? String(current_user_id) : '')),
             due_date: task.due_date ? task.due_date.substring(0, 10) : '',
-            estimated_hours: task.estimated_hours || 0,
-            actual_hours: task.actual_hours || 0,
         });
     };
 
@@ -699,7 +694,6 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                     priority: 'medium',
                     assigned_to: is_admin ? '' : (current_user_id ? String(current_user_id) : ''),
                     due_date: '',
-                    estimated_hours: 0,
                 });
             },
             onError: (err) => toast.error(Object.values(err)[0] as string || 'Gagal membuat tugas'),
@@ -3306,7 +3300,7 @@ Waktu Laporan: ${new Date().toLocaleString('id-ID')}
                                 <span className="truncate">Buat Tugas Baru</span>
                             </DialogTitle>
                             <DialogDescription className="text-[11px] text-slate-500 dark:text-slate-400">
-                                Tentukan rincian tugas, prioritas, estimasi jam, dan penugasan tim.
+                                Tentukan rincian tugas, prioritas, tenggat waktu, dan penugasan tim.
                             </DialogDescription>
                         </DialogHeader>
 
