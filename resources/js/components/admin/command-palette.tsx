@@ -19,11 +19,14 @@ import {
     LayoutDashboard,
     Mail,
     Moon,
+    Palette,
     PlusCircle,
     Search,
+    ShieldCheck,
     ShoppingBag,
     Sparkles,
     Sun,
+    User,
     UserCheck,
     Users,
     X,
@@ -48,6 +51,7 @@ interface CommandItem {
     description: string;
     pathHint?: string;
     matchPath?: string;
+    matchPaths?: string[];
     icon: React.ElementType;
     group: CommandGroup;
     keywords: string[];
@@ -107,20 +111,65 @@ function escapeRegExp(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function HighlightMatch({ text, query }: { text: string; query: string }) {
-    const clean = query.trim();
+function normalizeRoutePath(path: string): string {
+    const clean = path.split('?')[0].replace(/\/+$/, '');
 
-    if (!clean) {
+    return clean || '/';
+}
+
+function isMatchingRoute(currentPath: string, item: CommandItem): boolean {
+    const candidates = [
+        ...(item.matchPath ? [item.matchPath] : []),
+        ...(item.matchPaths ?? []),
+    ];
+
+    if (candidates.length === 0) {
+        return false;
+    }
+
+    const normalizedCurrent = normalizeRoutePath(currentPath);
+
+    return candidates.some((candidate) => {
+        const normalizedCandidate = normalizeRoutePath(candidate);
+
+        if (normalizedCurrent === normalizedCandidate) {
+            return true;
+        }
+
+        // Support dedicated studio.* subdomain routes mounted without /studio prefix
+        if (normalizedCandidate === '/studio') {
+            return normalizedCurrent === '/';
+        }
+
+        if (normalizedCandidate.startsWith('/studio/')) {
+            return (
+                normalizedCurrent ===
+                normalizedCandidate.slice('/studio'.length)
+            );
+        }
+
+        return false;
+    });
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+    const tokens = Array.from(
+        new Set(query.trim().split(/\s+/).filter(Boolean)),
+    ).sort((a, b) => b.length - a.length);
+
+    if (tokens.length === 0) {
         return <>{text}</>;
     }
 
-    const regex = new RegExp(`(${escapeRegExp(clean)})`, 'ig');
+    const regex = new RegExp(`(${tokens.map(escapeRegExp).join('|')})`, 'ig');
     const parts = text.split(regex);
 
     return (
         <>
             {parts.map((part, idx) =>
-                part.toLowerCase() === clean.toLowerCase() ? (
+                tokens.some(
+                    (token) => part.toLowerCase() === token.toLowerCase(),
+                ) ? (
                     <mark
                         key={idx}
                         className="rounded-sm bg-violet-500/18 px-0.5 font-semibold text-violet-700 dark:bg-violet-400/25 dark:text-violet-200"
@@ -201,6 +250,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           'projects',
                           'managed',
                           'client',
+                          'klien',
+                          'portal',
+                          'pantau',
                           'blueprint',
                       ],
                       action: () => router.visit('/studio/pms/projects'),
@@ -305,6 +357,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                           'Ringkasan workspace & tugas proyek yang ditugaskan',
                       pathHint: '/studio',
                       matchPath: '/studio',
+                      matchPaths: ['/studio/pms'],
                       icon: BarChart3,
                       group: 'Project Management (PMS)',
                       keywords: ['cockpit', 'dashboard', 'home', 'pms'],
@@ -630,6 +683,49 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                 action: () => updateAppearance('system'),
                 actionLabel: 'Terapkan',
             },
+            {
+                id: 'pref-settings-profile',
+                title: 'Pengaturan Akun & Profil',
+                description:
+                    'Kelola nama akun, email login, dan verifikasi profil pengguna',
+                pathHint: '/settings/profile',
+                matchPath: '/settings/profile',
+                icon: User,
+                group: 'Preferensi',
+                keywords: ['akun', 'settings', 'pengaturan', 'profil', 'email'],
+                action: () => router.visit('/settings/profile'),
+            },
+            {
+                id: 'pref-settings-security',
+                title: 'Keamanan, Sandi & 2FA',
+                description:
+                    'Ubah password login, autentikasi dua faktor, dan passkey',
+                pathHint: '/settings/security',
+                matchPath: '/settings/security',
+                icon: ShieldCheck,
+                group: 'Preferensi',
+                keywords: [
+                    'keamanan',
+                    'security',
+                    'sandi',
+                    'password',
+                    '2fa',
+                    'passkey',
+                ],
+                action: () => router.visit('/settings/security'),
+            },
+            {
+                id: 'pref-settings-appearance',
+                title: 'Pengaturan Tampilan Studio',
+                description:
+                    'Konfigurasi preferensi mode terang, gelap, atau sistem',
+                pathHint: '/settings/appearance',
+                matchPath: '/settings/appearance',
+                icon: Palette,
+                group: 'Preferensi',
+                keywords: ['appearance', 'tampilan', 'tema', 'theme', 'mode'],
+                action: () => router.visit('/settings/appearance'),
+            },
         ];
 
         return [...pmsItems, ...studioNavItems, ...quickActions, ...prefItems];
@@ -648,20 +744,25 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     }, [items]);
 
     const searchMatchedItems = useMemo(() => {
-        const q = search.trim().toLowerCase();
+        const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-        if (!q) {
-return items;
-}
+        if (tokens.length === 0) {
+            return items;
+        }
 
-        return items.filter(
-            (item) =>
-                item.title.toLowerCase().includes(q) ||
-                item.description.toLowerCase().includes(q) ||
-                item.group.toLowerCase().includes(q) ||
-                item.pathHint?.toLowerCase().includes(q) ||
-                item.keywords.some((k) => k.toLowerCase().includes(q)),
-        );
+        return items.filter((item) => {
+            const haystack = [
+                item.title,
+                item.description,
+                item.group,
+                item.pathHint ?? '',
+                ...item.keywords,
+            ]
+                .join(' ')
+                .toLowerCase();
+
+            return tokens.every((token) => haystack.includes(token));
+        });
     }, [items, search]);
 
     const groupCounts = useMemo(() => {
@@ -730,6 +831,20 @@ continue;
         },
         [handleDialogOpenChange],
     );
+
+    // Global Ctrl+K / Cmd+K toggle that resets search state consistently when closing
+    useEffect(() => {
+        const handleGlobalKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                handleDialogOpenChange(!open);
+            }
+        };
+
+        window.addEventListener('keydown', handleGlobalKeyDown);
+
+        return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    }, [open, handleDialogOpenChange]);
 
     // Ensure focus lands on input cleanly when opened
     useEffect(() => {
@@ -838,6 +953,7 @@ return;
                                     setSearch(e.target.value);
                                     setSelectedIndex(0);
                                 }}
+                                aria-label="Cari perintah, modul PMS, atau navigasi studio"
                                 placeholder="Ketik perintah, modul PMS, navigasi studio, atau aksi cepat..."
                                 className="min-w-0 flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none placeholder:text-slate-400 sm:text-[15px] dark:text-white dark:placeholder:text-slate-500"
                             />
@@ -983,10 +1099,9 @@ return;
                                                                 flatIndex ===
                                                                 safeSelectedIndex;
                                                             const isCurrentRoute =
-                                                                Boolean(
-                                                                    item.matchPath &&
-                                                                        currentPath ===
-                                                                            item.matchPath,
+                                                                isMatchingRoute(
+                                                                    currentPath,
+                                                                    item,
                                                                 );
 
                                                             return (
@@ -1092,7 +1207,7 @@ return;
                                                                         {isSelected ? (
                                                                             <span className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 px-2 py-1 text-[11px] font-semibold text-white shadow-xs">
                                                                                 <CornerDownLeft className="size-3" />
-                                                                                <span className="hidden xs:inline">
+                                                                                <span className="hidden sm:inline">
                                                                                     {item.actionLabel ??
                                                                                         'Buka'}
                                                                                 </span>

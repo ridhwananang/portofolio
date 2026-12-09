@@ -1,39 +1,16 @@
-import { router, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import {
     ExternalLink,
     Globe,
     Moon,
     Sun,
     Search,
-    Plus,
-    Briefcase,
-    Layers,
-    Award,
-    ShoppingBag,
     Menu,
     Command,
-    FolderKanban,
-    CheckSquare,
-    CalendarDays,
-    Zap,
-    ChevronDown,
-    ArrowUpRight,
-    Sparkles,
-    History,
-    ShieldCheck,
 } from 'lucide-react';
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { CommandPalette } from '@/components/admin/command-palette';
 import { Breadcrumbs } from '@/components/breadcrumbs';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { useSidebar } from '@/components/ui/sidebar';
 import {
     Tooltip,
@@ -42,7 +19,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useAppearance } from '@/hooks/use-appearance';
 import { resolvePublicWebUrl } from '@/lib/utils';
-import type { Auth, BreadcrumbItem as BreadcrumbItemType } from '@/types';
+import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 const emptySubscribe = () => () => {};
 
@@ -51,34 +28,23 @@ export function AppSidebarHeader({
 }: {
     breadcrumbs?: BreadcrumbItemType[];
 }) {
-    const { auth, mainWebUrl } = usePage<{ auth: Auth; mainWebUrl?: string }>().props;
-    const isAdmin = Boolean(auth?.user?.is_admin);
+    const { mainWebUrl } = usePage<{ mainWebUrl?: string }>().props;
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const [commandOpen, setCommandOpen] = useState(false);
     const { toggleSidebar } = useSidebar();
     const publicWebUrl = resolvePublicWebUrl(mainWebUrl);
 
-    // Ensure SSR and initial client hydration match identically by deferring dark state until mounted
+    // Ensure SSR and initial client hydration match identically by deferring client-only checks until mounted
     const isDark = mounted ? resolvedAppearance === 'dark' : false;
+    const isMac = mounted && typeof navigator !== 'undefined'
+        ? /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent)
+        : false;
+    const shortcutLabel = isMac ? '⌘K' : 'Ctrl+K';
 
     const toggleTheme = () => {
         updateAppearance(isDark ? 'light' : 'dark');
     };
-
-    // Keyboard shortcut for Command Palette
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                setCommandOpen((prev) => !prev);
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
 
     return (
         <>
@@ -89,8 +55,8 @@ export function AppSidebarHeader({
 
                     {/* Inner Header Surface */}
                     <div className="w-full px-3 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-4">
-                        {/* Left: Clean Menu / Sidebar Toggle & Full Breadcrumbs Trail */}
-                        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                        {/* Left: Clean Menu / Sidebar Toggle & Clipped Breadcrumbs Trail */}
+                        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <button
@@ -103,33 +69,40 @@ export function AppSidebarHeader({
                                     </button>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom" className="text-xs">
-                                    <span>Toggle Sidebar (Ctrl+B)</span>
+                                    <span>Toggle Sidebar ({isMac ? '⌘B' : 'Ctrl+B'})</span>
                                 </TooltipContent>
                             </Tooltip>
 
                             <div className="h-4.5 w-px bg-slate-200/80 dark:bg-slate-800 hidden sm:block shrink-0" />
 
                             {/* Responsive Breadcrumbs Trail */}
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0 flex-1 overflow-hidden">
                                 <Breadcrumbs breadcrumbs={breadcrumbs} />
                             </div>
                         </div>
 
-                        {/* Right: Studio Action Hub (Search, 2 Quick Access Features, Theme Switch) */}
+                        {/* Right: Studio Action Hub (Command Palette, Theme Switch, Live Public Web) */}
                         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
                             {/* Command Palette Search - Desktop Bar */}
-                            <div className="hidden xl:flex items-center w-48 2xl:w-60">
+                            <div className="hidden xl:flex items-center w-52 2xl:w-64">
                                 <button
                                     type="button"
                                     onClick={() => setCommandOpen(true)}
                                     className="w-full flex items-center justify-between px-3 py-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 dark:border-white/[0.08] dark:bg-slate-950/50 hover:bg-white dark:hover:bg-slate-900/90 hover:border-violet-500/40 text-xs text-slate-500 dark:text-slate-400 transition-all duration-200 shadow-2xs group cursor-pointer"
+                                    aria-label={`Cari fitur & aksi (${shortcutLabel})`}
                                 >
                                     <div className="flex items-center gap-2 truncate">
                                         <Search className="size-3.5 text-slate-400 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors shrink-0" />
                                         <span className="truncate">Cari fitur & aksi...</span>
                                     </div>
                                     <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 shadow-2xs shrink-0 ml-1.5">
-                                        <Command className="size-2.5" />K
+                                        {isMac ? (
+                                            <>
+                                                <Command className="size-2.5" />K
+                                            </>
+                                        ) : (
+                                            <span>Ctrl+K</span>
+                                        )}
                                     </kbd>
                                 </button>
                             </div>
@@ -141,272 +114,15 @@ export function AppSidebarHeader({
                                         type="button"
                                         onClick={() => setCommandOpen(true)}
                                         className="xl:hidden size-8.5 sm:size-9 rounded-xl border border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-950/70 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-violet-600 dark:hover:text-violet-400 flex items-center justify-center transition-all shadow-2xs cursor-pointer shrink-0"
-                                        aria-label="Buka Command Palette (Ctrl+K)"
+                                        aria-label={`Buka Command Palette (${shortcutLabel})`}
                                     >
                                         <Search className="size-3.5 sm:size-4" />
                                     </button>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom" className="text-xs">
-                                    <span>Cari Fitur (Ctrl+K)</span>
+                                    <span>Cari Fitur ({shortcutLabel})</span>
                                 </TooltipContent>
                             </Tooltip>
-
-                            {/* ========================================================
-                                QUICK ACCESS FEATURE 1: AKSI CEPAT / AKSED CEPAT HUB
-                                ======================================================== */}
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        size="sm"
-                                        className="relative h-8.5 sm:h-9 gap-1.5 sm:gap-2 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 hover:from-violet-500 hover:to-indigo-500 dark:from-violet-500 dark:via-indigo-500 dark:to-purple-500 font-bold text-white shadow-md shadow-violet-500/25 hover:shadow-lg hover:shadow-violet-500/35 border border-white/15 active:scale-[0.98] transition-all duration-200 px-2.5 sm:px-3.5 text-xs cursor-pointer shrink-0 group"
-                                    >
-                                        <span className="relative flex size-2 shrink-0">
-                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-300 opacity-75"></span>
-                                            <span className="relative inline-flex rounded-full size-2 bg-white"></span>
-                                        </span>
-                                        {isAdmin ? (
-                                            <>
-                                                <Plus className="size-3.5 group-hover:rotate-90 transition-transform duration-200 shrink-0" />
-                                                <span className="hidden xs:inline">Aksi Cepat</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Zap className="size-3.5 group-hover:scale-110 transition-transform duration-200 shrink-0" />
-                                                <span className="hidden xs:inline">Akses Cepat</span>
-                                            </>
-                                        )}
-                                        <ChevronDown className="size-3 opacity-70 group-hover:opacity-100 transition-opacity shrink-0" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent
-                                    align="end"
-                                    className="w-72 sm:w-80 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#0E1628]/95 backdrop-blur-2xl shadow-2xl p-2 animate-in fade-in-0 zoom-in-95"
-                                >
-                                    {/* Header Banner */}
-                                    <div className="px-2.5 py-2 mb-1 rounded-xl bg-gradient-to-r from-violet-500/10 via-indigo-500/10 to-transparent border border-violet-500/15 flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Sparkles className="size-3.5 text-violet-600 dark:text-violet-400" />
-                                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-slate-200">
-                                                {isAdmin ? 'Pusat Aksi Cepat Studio' : 'Pusat Akses Cepat Workspace'}
-                                            </span>
-                                        </div>
-                                        <Badge
-                                            variant="outline"
-                                            className="text-[9px] font-mono font-bold uppercase py-0 px-1.5 border-violet-500/30 text-violet-600 dark:text-violet-400 bg-violet-500/5"
-                                        >
-                                            {isAdmin ? 'Admin Hub' : 'Member Desk'}
-                                        </Badge>
-                                    </div>
-
-                                    {isAdmin ? (
-                                        <div className="space-y-0.5">
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/projects/create')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <Briefcase className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Inisialisasi Proyek PMS</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Buat workspace proyek baru & tim
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/projects')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <ShieldCheck className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Portal Pantau Klien</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Akses rahasia & laporan email klien
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/projects/create')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <Briefcase className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Tambah Karya Portofolio</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Publikasikan showcase karya publik
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/certificates/create')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <Award className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Tambah Sertifikat & Lisensi</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Input lisensi & kredensial terverifikasi
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/tech-stacks')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <Layers className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Kelola Tech Stack Matrix</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Atur keahlian teknis & mastery tools
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuSeparator className="my-1 border-slate-200/80 dark:border-white/10" />
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/orders')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <ShoppingBag className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Pesanan & Rekber Klien</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Escrow payment & konfirmasi order
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-0.5">
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/tasks')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <CheckSquare className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Papan Kanban & Tugas</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Kelola jobdesk, status, & checklist
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/sprints')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <Zap className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Siklus Sprint</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Pantau target cadence & timeline
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/projects')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <FolderKanban className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Proyek Saya</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-violet-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Workspace aktif & repositori proyek
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/timeline')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <CalendarDays className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Interactive Timeline</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Visualisasi roadmap & roadmap Gantt
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-
-                                            <DropdownMenuSeparator className="my-1 border-slate-200/80 dark:border-white/10" />
-
-                                            <DropdownMenuItem
-                                                onClick={() => router.visit('/studio/pms/activity-logs')}
-                                                className="cursor-pointer gap-3 rounded-xl p-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 group transition-all"
-                                            >
-                                                <div className="size-8 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                                                    <History className="size-4" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                                                        <span>Audit & Log Aktivitas</span>
-                                                        <ArrowUpRight className="size-3 text-slate-400 group-hover:text-pink-500 group-hover:translate-x-0.5 transition-all" />
-                                                    </div>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                                                        Riwayat perubahan status & task tim
-                                                    </p>
-                                                </div>
-                                            </DropdownMenuItem>
-                                        </div>
-                                    )}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
 
                             {/* ========================================================
                                 INTERACTIVE SLIDING CAPSULE THEME TOGGLE SWITCH
