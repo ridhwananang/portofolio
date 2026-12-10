@@ -23,11 +23,6 @@ Untuk menjaga kenyamanan dan transparansi pengerjaan proyek digital Anda, kami t
 Jika tombol di atas tidak dapat diklik, Anda dapat menyalin dan membuka tautan berikut di peramban Anda:  
 [{{ $portalUrl }}]({{ $portalUrl }})
 
----
-
-> **Catatan Kerahasiaan (NDA & Privacy):**  
-> Seluruh informasi teknis, aset desain, dan kode di dalam portal ini bersifat rahasia antara Anda dan Ridhwan Studio.
-
 Salam hormat,<br>
 **Ridhwan Anang Ma'ruf**  
 *Lead Architect & Founder - Ridhwan Studio*  

@@ -15,7 +15,6 @@ import {
     ListTodo,
     Moon,
     Paperclip,
-    Shield,
     ShieldAlert,
     ShieldCheck,
     Sun,
@@ -364,8 +363,8 @@ Dikelola secara profesional oleh Ridhwan Studio.`;
                     </form>
 
                     <div className="flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400 dark:border-slate-800/80">
-                        <Shield className="size-3.5 text-violet-500" />
-                        <span>Dilindungi Perjanjian Kerahasiaan (NDA)</span>
+                        <ShieldCheck className="size-3.5 text-violet-500" />
+                        <span>Portal Pantau Proyek • Ridhwan Studio</span>
                     </div>
                 </div>
             </div>
@@ -867,17 +866,15 @@ Dikelola secara profesional oleh Ridhwan Studio.`;
                 </div>
             </main>
 
-            {/* NDA FOOTER */}
+            {/* PORTAL FOOTER */}
             <footer className="no-print mt-14 border-t border-slate-200/80 bg-white/70 py-7 text-center text-xs text-slate-500 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#050814]/80">
                 <div className="mx-auto max-w-7xl space-y-1.5 px-4">
                     <p className="flex items-center justify-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
-                        <Shield className="size-3.5 text-violet-500" />
-                        Portal Pantau Proyek Klien • Dilindungi Perjanjian
-                        Kerahasiaan (NDA)
+                        <ShieldCheck className="size-3.5 text-violet-500" />
+                        Portal Pantau Proyek Klien
                     </p>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                        © {new Date().getFullYear()} Ridhwan Studio. Hak Cipta
-                        Dilindungi Undang-Undang.
+                        © {new Date().getFullYear()} Ridhwan Studio
                     </p>
                 </div>
             </footer>
