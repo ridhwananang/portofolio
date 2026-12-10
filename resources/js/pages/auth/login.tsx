@@ -93,7 +93,8 @@ export default function Login({ status, canResetPassword }: Props) {
 
                         <div className="space-y-3">
                             <h1 className="text-3xl leading-tight font-black tracking-tight text-zinc-900 xl:text-5xl dark:text-white">
-                                Kendali Penuh Portofolio & Layanan Klien.
+                                Cockpit Portofolio & Studio Project Management
+                                System
                             </h1>
                             <p className="text-sm leading-relaxed text-zinc-600 xl:text-base dark:text-zinc-300">
                                 Kelola karya proyek, riwayat pendidikan, tech
