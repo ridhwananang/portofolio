@@ -33,8 +33,8 @@ class HomeController extends Controller
                 $profileData = $profileArray;
             }
 
-            // 2. Daftar Karya & Proyek
-            $projectsData = Project::orderBy('id', 'asc')->get()->map(function ($project) use ($disk) {
+            // 2. Daftar Karya & Proyek (terbaru di paling atas)
+            $projectsData = Project::orderBy('id', 'desc')->get()->map(function ($project) use ($disk) {
                 $image = $project->image;
                 if ($image && ! str_starts_with($image, '/') && ! str_starts_with($image, 'http')) {
                     $image = Storage::disk($disk)->url($image);

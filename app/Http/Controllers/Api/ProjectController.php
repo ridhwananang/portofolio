@@ -13,7 +13,7 @@ class ProjectController extends Controller
      */
     public function index(): JsonResponse
     {
-        $projects = Project::orderBy('id', 'asc')->get();
+        $projects = Project::orderBy('id', 'desc')->get();
         $disk = config('filesystems.default');
 
         foreach ($projects as $project) {

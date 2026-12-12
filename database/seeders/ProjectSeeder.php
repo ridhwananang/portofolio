@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Project;
+use Illuminate\Database\Seeder;
 
 class ProjectSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Run the database seeds (urutan kronologis terlama ke terbaru, ID tertinggi tampil teratas).
      */
     public function run(): void
     {
@@ -16,11 +16,32 @@ class ProjectSeeder extends Seeder
 
         $projects = [
             [
-                'title' => 'LMS SkillVentura',
-                'description' => 'Platform Learning Management System (LMS) modern untuk menyelenggarakan pembelajaran online, kelas interaktif, ujian/kuis, serta sertifikasi keahlian terintegrasi.',
+                'title' => 'MyClassyTask',
+                'description' => 'Aplikasi manajemen tugas berbasis AI yang membantu pengguna mengatur jadwal, prioritas, dan tenggat waktu secara cerdas dan efisien.',
                 'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
-                'mockup_type' => 'lms-skillventura',
-                'image' => '/images/lms-skillventura.webp',
+                'mockup_type' => 'classytask',
+                'image' => '/images/myclassytask.webp',
+            ],
+            [
+                'title' => 'SportIn',
+                'description' => 'Platform pemesanan lapangan olahraga dan pencarian kawan bermain (matchmaking) olahraga secara online.',
+                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
+                'mockup_type' => 'sportin',
+                'image' => '/images/sportin.webp',
+            ],
+            [
+                'title' => 'ProManageSys',
+                'description' => 'Sistem manajemen proyek yang membantu pengguna mengatur proyek, tugas, dan kolaborasi tim secara efisien.',
+                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
+                'mockup_type' => 'promanagesys',
+                'image' => '/images/promanagesys.webp',
+            ],
+            [
+                'title' => 'Finverra',
+                'description' => 'Sistem manajemen keuangan khusus pergudangan untuk mengelola arus kas, pencatatan transaksi, dan laporan finansial secara efisien dan terintegrasi.',
+                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
+                'mockup_type' => 'finverra',
+                'image' => '/images/finverra.webp',
             ],
             [
                 'title' => 'Nutrivision',
@@ -37,39 +58,11 @@ class ProjectSeeder extends Seeder
                 'image' => '/images/smartbanana.webp',
             ],
             [
-                'title' => 'ProManageSys',
-                'description' => 'Sistem manajemen proyek yang membantu pengguna mengatur proyek, tugas, dan kolaborasi tim secara efisien.',
-                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
-                'mockup_type' => 'promanagesys',
-                'image' => '/images/promanagesys.webp',
-            ],
-            [
                 'title' => 'SiPresens',
                 'description' => 'Sistem manajemen kehadiran dan absensi karyawan secara real-time terintegrasi dengan pencatatan lokasi GPS dan pelaporan otomatis.',
                 'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
                 'mockup_type' => 'sipresens',
                 'image' => '/images/sipresens.webp',
-            ],
-            [
-                'title' => 'MyClassyTask',
-                'description' => 'Aplikasi manajemen tugas berbasis AI yang membantu pengguna mengatur jadwal, prioritas, dan tenggat waktu secara cerdas dan efisien.',
-                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
-                'mockup_type' => 'classytask',
-                'image' => '/images/myclassytask.webp',
-            ],
-            [
-                'title' => 'SportIn',
-                'description' => 'Platform pemesanan lapangan olahraga dan pencarian kawan bermain (matchmaking) olahraga secara online.',
-                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
-                'mockup_type' => 'sportin',
-                'image' => '/images/sportin.webp',
-            ],
-            [
-                'title' => 'Finverra',
-                'description' => 'Sistem manajemen keuangan khusus pergudangan untuk mengelola arus kas, pencatatan transaksi, dan laporan finansial secara efisien dan terintegrasi.',
-                'tags' => ['LARAVEL', 'API', 'REACT', 'TYPESCRIPT', 'MYSQL'],
-                'mockup_type' => 'finverra',
-                'image' => '/images/finverra.webp',
             ],
             [
                 'title' => 'Mts Baitis Salmah',
