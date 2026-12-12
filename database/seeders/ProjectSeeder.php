@@ -85,6 +85,13 @@ class ProjectSeeder extends Seeder
                 'mockup_type' => 'browser',
                 'image' => '/images/notaris-suite.webp',
             ],
+            [
+                'title' => 'Ikhsan Tani',
+                'description' => 'Portal operasional toko sarana pertanian untuk pengelolaan stok pupuk & obat tanaman, kasir harian, pencatatan buku bon/piutang petani, serta dukungan aplikasi PWA mobile-friendly.',
+                'tags' => ['LARAVEL', 'REACT', 'TYPESCRIPT', 'POSTGRESQL', 'TAILWIND', 'PWA'],
+                'mockup_type' => 'browser',
+                'image' => '/images/ikhsan-tani.webp',
+            ],
         ];
 
         foreach ($projects as $project) {
