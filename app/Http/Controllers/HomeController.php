@@ -40,13 +40,15 @@ class HomeController extends Controller
                     $image = Storage::disk($disk)->url($image);
                 }
 
+                $rawTags = $project->tags ?? $project->tech_stack ?? [];
+
                 return [
                     'id' => $project->id,
                     'title' => $project->title,
                     'description' => $project->description,
-                    'tags' => is_string($project->tech_stack)
-                        ? (json_decode($project->tech_stack, true) ?: [])
-                        : (is_array($project->tech_stack) ? $project->tech_stack : []),
+                    'tags' => is_string($rawTags)
+                        ? (json_decode($rawTags, true) ?: [])
+                        : (is_array($rawTags) ? $rawTags : []),
                     'mockup_type' => $project->mockup_type ?? 'browser',
                     'image' => $image ?: '/images/finverra.png',
                     'image_url' => $image,

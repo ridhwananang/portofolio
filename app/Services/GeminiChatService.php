@@ -188,6 +188,10 @@ class GeminiChatService
             'LMS SkillVentura' => [
                 'features' => 'Manajemen kelas online, kuis dan ujian interaktif, generate sertifikat otomatis berbentuk PDF saat lulus materi, pelacakan progres belajar siswa.',
                 'architecture' => 'Pola modular course-module-lecture, integrasi file manager untuk materi video/pdf, caching query database pelajaran.'
+            ],
+            'Notaris Suite' => [
+                'features' => 'Manajemen biodata klien terpusat, monitoring progres tahapan akta, otorisasi notaris untuk validasi dokumen klien, draf akta, minuta, dan termin biaya, serta pengarsipan folder klien terstruktur, BAST serah terima, dan cetak laporan.',
+                'architecture' => 'Backend Laravel untuk otorisasi dan alur kerja dokumen, frontend React.js + TypeScript dengan Tailwind CSS (mendukung light/dark mode), serta database relasional PostgreSQL/MySQL.'
             ]
         ];
 
@@ -326,8 +330,8 @@ class GeminiChatService
             return "Ridhwan memiliki lisensi sertifikasi terverifikasi industri:\n- **DBS Foundation Coding Camp 2026**: Full-Stack Web Developer (943 Jam Belajar mencakup React, Node.js, AWS Cloud, Gen AI, dan Capstone Project).\n- **Dicoding Indonesia**: Belajar Fundamental Back-End dengan JavaScript & AWS (90 Jam - Node.js, PostgreSQL, RabbitMQ, Redis, Amazon S3).\n- **Fundamental React**: 50 Jam Belajar arsitektur komponen modular dan single-page application.";
         }
 
-        if (str_contains($q, 'myclassytask') || str_contains($q, 'promanagesys') || str_contains($q, 'sipresens') || str_contains($q, 'sportin') || str_contains($q, 'proyek') || str_contains($q, 'karya')) {
-            return "Selain **Finverra**, beberapa proyek unggulan Ridhwan lainnya:\n- **MyClassyTask**: Task manager dengan AI LLM extraction untuk parsing otomatis teks ke deadline & subtugas.\n- **ProManageSys**: Kanban board kolaboratif tim dengan dynamic permissions & optimasi relasi database.\n- **SiPresens**: Presensi karyawan geofencing GPS real-time dengan proteksi anti-mock location.\n- **SportIn**: Booking lapangan olahraga dengan database pessimistic locking untuk mencegah double-booking.";
+        if (str_contains($q, 'myclassytask') || str_contains($q, 'promanagesys') || str_contains($q, 'sipresens') || str_contains($q, 'sportin') || str_contains($q, 'notaris') || str_contains($q, 'proyek') || str_contains($q, 'karya')) {
+            return "Selain **Finverra**, beberapa proyek unggulan Ridhwan lainnya:\n- **Notaris Suite**: Sistem Informasi Kantor Notaris untuk pengelolaan biodata klien, monitoring tahapan akta, otorisasi notaris & termin biaya, serta pengarsipan BAST.\n- **MyClassyTask**: Task manager dengan AI LLM extraction untuk parsing otomatis teks ke deadline & subtugas.\n- **ProManageSys**: Kanban board kolaboratif tim dengan dynamic permissions & optimasi relasi database.\n- **SiPresens**: Presensi karyawan geofencing GPS real-time dengan proteksi anti-mock location.\n- **SportIn**: Booking lapangan olahraga dengan database pessimistic locking untuk mencegah double-booking.";
         }
 
         if (str_contains($q, 'kontak') || str_contains($q, 'email') || str_contains($q, 'hire') || str_contains($q, 'kerja') || str_contains($q, 'status') || str_contains($q, 'kolaborasi') || str_contains($q, 'wa') || str_contains($q, 'whatsapp')) {

@@ -78,6 +78,13 @@ class ProjectSeeder extends Seeder
                 'mockup_type' => 'mts-baitis-salmah',
                 'image' => '/images/mts-baitis-salmah.webp',
             ],
+            [
+                'title' => 'Notaris Suite',
+                'description' => 'Sistem Informasi Kantor Notaris Nurul Huda Nelson, S.H., M.Kn. untuk pengelolaan biodata klien terpusat, monitoring progres tahapan akta, otorisasi validasi dokumen & termin biaya, serta pengarsipan BAST dan cetak laporan.',
+                'tags' => ['LARAVEL', 'REACT', 'TYPESCRIPT', 'POSTGRESQL', 'TAILWIND'],
+                'mockup_type' => 'browser',
+                'image' => '/images/notaris-suite.webp',
+            ],
         ];
 
         foreach ($projects as $project) {
